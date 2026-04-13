@@ -703,7 +703,10 @@ function renderResults(aspects,needs,year,month,day){
   // --- Summary ---
   function wareki(y){if(y>=2019)return'R'+(y-2018);if(y>=1989)return'H'+(y-1988);if(y>=1926)return'S'+(y-1925);return'';}
   const wLabel=wareki(year);
-  document.getElementById('summary-box').innerHTML=`<h3>診断サマリー</h3><p><strong>${year}年（${wLabel}）${month}月${day}日生まれ / ${gLabel}</strong></p><p>${order.map(k=>`<strong>${ASPECT_LABELS[k].label}：</strong>${aspects[k].animal}（${aspects[k].typeMeta.short}）`).join('<br>')}</p>`;
+  const today=new Date(),bd=new Date(year,month-1,day);
+  let age=today.getFullYear()-bd.getFullYear();
+  if(today<new Date(today.getFullYear(),month-1,day))age--;
+  document.getElementById('summary-box').innerHTML=`<h3>診断サマリー</h3><p><strong>${year}年（${wLabel}）${month}月${day}日生まれ / ${age}歳 / ${gLabel}</strong></p><p>${order.map(k=>`<strong>${ASPECT_LABELS[k].label}：</strong>${aspects[k].animal}（${aspects[k].typeMeta.short}）`).join('<br>')}</p>`;
 
   // --- 総合人物像（一つの結論） ---
   document.getElementById('profile-content').innerHTML=`<h3>総合分析</h3><p>${generateProfile(aspects,selectedGender)}</p>`;
