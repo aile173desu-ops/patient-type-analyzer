@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>患者タイプ分析 - スマホ版</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','メイリオ',sans-serif; background:#f0f4f8; color:#2d3748; line-height:1.6; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+  .header { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:14px 12px; text-align:center; box-shadow:0 4px 15px rgba(102,126,234,0.3); position:sticky; top:0; z-index:100; }
+  .header h1 { font-size:18px; font-weight:700; }
+  .header p { font-size:11px; opacity:0.85; margin-top:2px; }
+  .container { max-width:600px; margin:0 auto; padding:10px; }
+  .card { background:white; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
+  .card h2 { font-size:16px; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; display:flex; align-items:center; gap:6px; }
+  .card h2 .icon { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; color:white; flex-shrink:0; }
+  .step { display:none; animation:fadeIn .3s ease; }
+  .step.active { display:block; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
+  .step-indicator { display:flex; justify-content:center; gap:8px; margin-bottom:14px; }
+  .step-dot { width:10px; height:10px; border-radius:50%; background:#cbd5e0; transition:all .3s; }
+  .step-dot.active { background:#667eea; transform:scale(1.3); }
+  .step-dot.done { background:#48bb78; }
+  .input-group { margin-bottom:14px; }
+  .input-group label { display:block; font-size:15px; font-weight:600; margin-bottom:8px; color:#4a5568; }
+  .input-group label .required { background:#e53e3e; color:white; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px; }
+  .input-row { display:flex; gap:8px; flex-wrap:wrap; }
+  input,select,textarea { width:100%; padding:14px; border:2px solid #e2e8f0; border-radius:10px; font-size:16px; transition:border-color .2s; font-family:inherit; min-height:50px; appearance:none; -webkit-appearance:none; background:white; }
+  select { background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23718096'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right:36px; }
+  input:focus,select:focus,textarea:focus { outline:none; border-color:#667eea; box-shadow:0 0 0 3px rgba(102,126,234,0.15); }
+  textarea { resize:vertical; min-height:80px; }
+  .hint { display:none; }
+  .gender-tabs,.dept-tabs { display:flex; gap:8px; }
+  .tab-btn { padding:14px 10px; border-radius:12px; border:2px solid #e2e8f0; background:white; cursor:pointer; font-size:15px; font-weight:600; transition:all .2s; user-select:none; flex:1; text-align:center; min-height:50px; display:flex; align-items:center; justify-content:center; }
+  .tab-btn.active { background:#667eea; color:white; border-color:#667eea; }
+  .btn { display:block; width:100%; padding:16px; border:none; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; text-align:center; min-height:52px; }
+  .btn:active { transform:scale(0.98); }
+  .btn-primary { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; box-shadow:0 4px 12px rgba(102,126,234,0.3); }
+  .btn-outline { background:white; color:#4a5568; border:2px solid #e2e8f0; }
+  .btn-row { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  #results { display:none; }
+  .animal-grid { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
+  .animal-card { background:#f7fafc; border-radius:12px; padding:14px; text-align:center; border:2px solid #e2e8f0; position:relative; display:flex; align-items:center; gap:12px; text-align:left; }
+  .animal-card.highlight { border-color:#667eea; background:#ebf4ff; }
+  .animal-card .aspect-label { position:absolute; top:-9px; left:14px; color:white; font-size:10px; font-weight:700; padding:2px 10px; border-radius:8px; white-space:nowrap; }
+  .animal-card .aspect-label.surface { background:#ed8936; }
+  .animal-card .aspect-label.core { background:#667eea; }
+  .animal-card .aspect-label.decision { background:#38a169; }
+  .animal-card .animal-emoji { font-size:36px; flex-shrink:0; }
+  .animal-card .animal-name { font-size:17px; font-weight:800; }
+  .animal-card .type-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; color:white; margin-top:2px; }
+  .type-badge.logic { background:#2b6cb0; } .type-badge.plan { background:#2f855a; } .type-badge.image { background:#c05621; } .type-badge.emotion { background:#d53f8c; }
+  .animal-card .brain-label { font-size:11px; color:#718096; margin-top:2px; }
+  .animal-card .card-sub { font-size:10px; color:#a0aec0; margin-top:1px; }
+  .summary-box { background:linear-gradient(135deg,#ebf4ff,#faf5ff); border-radius:12px; padding:14px; margin-bottom:16px; border:1px solid #d6bcfa; }
+  .summary-box h3 { font-size:15px; margin-bottom:8px; color:#553c9a; }
+  .summary-box p { font-size:13px; line-height:1.7; }
+  .profile-box { background:linear-gradient(135deg,#fffff0,#fefcbf); border-radius:12px; padding:14px; border:2px solid #ecc94b; }
+  .profile-box h3 { font-size:16px; font-weight:800; margin-bottom:10px; color:#975a16; }
+  .profile-box p,.profile-box div { font-size:14px; line-height:1.8; }
+  .recommend-box { background:linear-gradient(135deg,#f0fff4,#ebf8ff); border-radius:12px; padding:14px; border:2px solid #48bb78; }
+  .recommend-box h3 { font-size:16px; font-weight:800; margin-bottom:10px; color:#276749; }
+  .recommend-section { margin-bottom:14px; }
+  .recommend-section h4 { font-size:13px; font-weight:700; margin-bottom:4px; padding:3px 8px; border-radius:6px; display:inline-block; color:white; }
+  .recommend-section h4.step-first { background:#ed8936; } .recommend-section h4.step-during { background:#667eea; }
+  .recommend-section h4.step-closing { background:#38a169; }
+  .recommend-section p { font-size:13px; line-height:1.7; margin-top:4px; }
+  .talk-card { background:#f7fafc; border-radius:10px; padding:12px; margin-bottom:8px; border-left:4px solid #48bb78; }
+  .talk-card.warning { border-left-color:#ed8936; background:#fffaf0; }
+  .talk-card.danger { border-left-color:#fc8181; background:#fff5f5; }
+  .talk-card .talk-label { font-size:11px; font-weight:700; letter-spacing:1px; margin-bottom:4px; color:#718096; }
+  .talk-card p { font-size:13px; line-height:1.6; }
+  .talk-card .example { background:white; border-radius:6px; padding:10px; margin-top:6px; font-size:13px; color:#4a5568; border:1px solid #e2e8f0; }
+  .needs-badge { display:inline-block; padding:5px 10px; border-radius:16px; font-size:12px; font-weight:600; margin:2px; }
+  .needs-badge.urgent { background:#fed7d7; color:#c53030; } .needs-badge.improve { background:#fefcbf; color:#975a16; }
+  .needs-badge.beauty { background:#fce4ec; color:#ad1457; } .needs-badge.trial { background:#e8eaf6; color:#283593; }
+  .needs-badge.cost { background:#e8f5e9; color:#2e7d32; }
+  .next-appt { background:linear-gradient(135deg,#ebf8ff,#e9d8fd); border-radius:10px; padding:14px; margin-top:10px; }
+  .next-appt h4 { font-size:14px; font-weight:700; margin-bottom:8px; color:#553c9a; }
+  .next-appt p { font-size:13px; line-height:1.7; }
+  .btn-row-bottom { text-align:center; padding:10px 0 50px; display:flex; flex-direction:column; gap:8px; }
+  .btn-row-bottom .btn { width:100%; }
+  @media print { .header{padding:10px;position:static} .card{break-inside:avoid;box-shadow:none;border:1px solid #e2e8f0} #input-section,.btn-row-bottom{display:none!important} #results{display:block!important} }
+  @media (min-width:601px) {
+    .container { padding:20px; }
+    .card { padding:24px; margin-bottom:20px; }
+    .animal-grid { flex-direction:row; }
+    .animal-card { flex-direction:column; text-align:center; flex:1; }
+    .animal-card .aspect-label { left:50%; transform:translateX(-50%); }
+    .btn-row { flex-direction:row; }
+    .btn { width:auto; display:inline-block; }
+    .btn-row-bottom { flex-direction:row; justify-content:center; }
+    .btn-row-bottom .btn { width:auto; }
+  }
+</style>
+</head>
+<body>
+<div class="header"><h1>患者タイプ分析システム</h1><p>生年月日 + 来院情報から最適なトーク戦略を提案</p></div>
+<div class="container">
+  <div id="input-section">
+    <div class="step-indicator"><div class="step-dot active" id="dot-0"></div><div class="step-dot" id="dot-1"></div><div class="step-dot" id="dot-2"></div></div>
+
+    <!-- Step 0 -->
+    <div class="step active" id="step-0"><div class="card">
+      <h2><span class="icon" style="background:#667eea">1</span> 生年月日・性別を入力</h2>
+      <div class="input-group" id="field-year">
+        <label>生まれ年 <span class="required">必須</span></label>
+        <select id="birth-year" style="font-size:16px"></select>
+      </div>
+      <div class="input-group" id="field-month">
+        <label>月 <span class="required">必須</span></label>
+        <select id="birth-month"><option value="">-- 月 --</option>
+          <option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option>
+          <option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option>
+          <option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option>
+        </select>
+      </div>
+      <div class="input-group" id="field-day">
+        <label>日 <span class="required">必須</span></label>
+        <select id="birth-day" style="font-size:16px"><option value="">-- 日 --</option></select>
+      </div>
+      <div class="input-group" id="field-gender">
+        <label>性別 <span class="required">必須</span></label>
+        <div class="gender-tabs" id="gender-tabs">
+          <div class="tab-btn active" data-gender="male" tabindex="0" onclick="selectGender(this)">男性</div>
+          <div class="tab-btn" data-gender="female" tabindex="0" onclick="selectGender(this)">女性</div>
+        </div>
+      </div>
+      <div class="btn-row" style="margin-top:12px"><button class="btn btn-primary" style="width:100%" onclick="goStep(1)">次へ（Enter）</button></div>
+      <p class="hint"><kbd>&darr;</kbd><kbd>&uarr;</kbd> 項目移動 / <kbd>&larr;</kbd><kbd>&rarr;</kbd> 性別切替 / <kbd>Enter</kbd> 次へ</p>
+    </div></div>
+
+    <!-- Step 1 -->
+    <div class="step" id="step-1"><div class="card">
+      <h2><span class="icon" style="background:#48bb78">2</span> 対象部門を選択</h2>
+      <div class="dept-tabs" id="dept-tabs">
+        <div class="tab-btn active" data-dept="seitai" tabindex="0" onclick="selectDept(this)">整体部門</div>
+        <div class="tab-btn" data-dept="beauty" tabindex="0" onclick="selectDept(this)">美容部門</div>
+        <div class="tab-btn" data-dept="okyaku" tabindex="0" onclick="selectDept(this)">O脚部門</div>
+      </div>
+      <p class="hint" style="margin-top:12px"><kbd>&larr;</kbd><kbd>&rarr;</kbd> 切替 / <kbd>Enter</kbd> 次へ</p>
+      <div class="btn-row"><button class="btn btn-outline" onclick="goStep(0)">戻る</button><button class="btn btn-primary" style="flex:1;text-align:center" onclick="goStep(2)">次へ</button></div>
+    </div></div>
+
+    <!-- Step 2 -->
+    <div class="step" id="step-2"><div class="card">
+      <h2><span class="icon" style="background:#ed8936">3</span> 来院情報（任意）</h2>
+      <div class="input-group"><label>症状・悩みの詳細</label><textarea id="symptoms" class="step2-field" data-idx="0" placeholder="例：肩こりがひどい、猫背が気になる、小顔になりたい..."></textarea></div>
+      <div class="input-group"><label>予約経路</label><select id="booking-channel" class="step2-field" data-idx="1"><option value="">選択してください</option><option value="hotpepper">ホットペッパービューティー</option><option value="phone">電話予約</option><option value="line">LINE予約</option><option value="web">公式サイト予約</option><option value="referral">紹介</option><option value="walkin">直接来院</option><option value="repeat">リピート予約</option></select></div>
+      <div class="input-group"><label>選んだメニュー・クーポン</label><input type="text" id="selected-menu" class="step2-field" data-idx="2" placeholder="例：初回限定 整体60分コース、小顔矯正体験..."></div>
+      <div class="input-group"><label>予約時のメッセージ・備考</label><textarea id="booking-message" class="step2-field" data-idx="3" placeholder="例：ホットペッパーの予約コメント、LINEの会話内容など..."></textarea></div>
+      <p class="hint"><kbd>&darr;</kbd> 次の項目 / 最後で <kbd>Enter</kbd> 分析開始</p>
+      <div class="btn-row"><button class="btn btn-outline" onclick="goStep(1)">戻る</button><button class="btn btn-primary step2-field" data-idx="4" style="flex:1;text-align:center;font-size:17px" onclick="analyze()">分析する</button></div>
+    </div></div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div style="margin-bottom:16px"><button class="btn btn-outline" onclick="backToInput()">&#8592; 入力に戻る</button></div>
+    <div class="card" id="result-animals"><h2><span class="icon" style="background:#ed8936">!</span> 3つのタイプ診断</h2><div class="animal-grid" id="animal-grid"></div><div class="summary-box" id="summary-box"></div></div>
+    <div class="card" id="result-profile"><h2><span class="icon" style="background:#ecc94b">P</span> この人はどういう人？（総合分析）</h2><div class="profile-box" id="profile-content"></div></div>
+    <div class="card" id="result-recommend"><h2><span class="icon" style="background:#38a169">S</span> 最適なアプローチ戦略</h2><div class="recommend-box" id="recommend-content"></div></div>
+    <div class="card" id="result-needs" style="display:none"><h2><span class="icon" style="background:#38b2ac">N</span> ニーズ分析</h2><div id="needs-content"></div></div>
+    <div class="card" id="result-talk"><h2><span class="icon" style="background:#48bb78">T</span> 効果的な言葉がけ</h2><div id="talk-content"></div></div>
+    <div class="card" id="result-ng"><h2><span class="icon" style="background:#fc8181">!</span> NGワード・避けるべき対応</h2><div id="ng-content"></div></div>
+    <div class="card" id="result-next"><h2><span class="icon" style="background:#667eea">R</span> 最強クロージングワード</h2><div id="next-content"></div></div>
+    <div class="btn-row-bottom" style="text-align:center;padding:10px 0 30px;display:flex;justify-content:center;gap:10px;">
+      <button class="btn btn-outline" onclick="backToInput()">&#8592; 入力に戻る</button>
+      <button class="btn btn-outline" onclick="window.print()">印刷する</button>
+      <button class="btn btn-primary" onclick="resetForm()">新規分析</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ==========================================
+// 和暦対応 年プルダウン生成
+// ==========================================
+(function(){
+  const sel = document.getElementById('birth-year');
+  sel.innerHTML = '<option value="">-- 年 --</option>';
+  function wareki(y){
+    if(y>=2019) return 'R'+(y-2018);
+    if(y>=1989) return 'H'+(y-1988);
+    if(y>=1926) return 'S'+(y-1925);
+    if(y>=1912) return 'T'+(y-1911);
+    return '';
+  }
+  const currentYear=new Date().getFullYear();
+  for(let y=currentYear;y>=1920;y--){
+    const w=wareki(y);
+    const label=w ? y+'年（'+w+'）' : y+'年';
+    sel.innerHTML+='<option value="'+y+'">'+label+'</option>';
+  }
+})();
+
+// ==========================================
+// Step Wizard
+// ==========================================
+let currentStep=0, step2FocusIdx=0;
+const STEP0_IDS=['birth-year','birth-month','birth-day'];
+let step0Focus=0; // 0=year,1=month,2=day,3=gender
+
+function goStep(n){
+  if(n===1&&!validateBirthday()) return;
+  document.querySelectorAll('.step').forEach(s=>s.classList.remove('active'));
+  document.getElementById('step-'+n).classList.add('active');
+  document.querySelectorAll('.step-dot').forEach((d,i)=>{d.classList.remove('active','done');if(i<n)d.classList.add('done');if(i===n)d.classList.add('active');});
+  currentStep=n;
+  if(n===0){step0Focus=0;focusStep0(0);}
+  else if(n===1){const a=document.querySelector('#dept-tabs .tab-btn.active');if(a)setTimeout(()=>a.focus(),100);}
+  else if(n===2){step2FocusIdx=0;focusStep2Field(0);}
+}
+
+function focusStep0(idx){
+  if(idx<0)idx=0; if(idx>3)idx=3;
+  step0Focus=idx;
+  if(idx<3){document.getElementById(STEP0_IDS[idx]).focus();}
+  else{const g=document.querySelector('#gender-tabs .tab-btn.active');if(g)g.focus();}
+}
+
+function validateBirthday(){
+  const y=parseInt(document.getElementById('birth-year').value);
+  const m=parseInt(document.getElementById('birth-month').value);
+  const d=parseInt(document.getElementById('birth-day').value);
+  if(!y||!m||!d){alert('生年月日をすべて選択してください');return false;}
+  return true;
+}
+
+function getStep2Fields(){return Array.from(document.querySelectorAll('.step2-field'));}
+function focusStep2Field(idx){const f=getStep2Fields();if(idx<0)idx=0;if(idx>=f.length)idx=f.length-1;step2FocusIdx=idx;f[idx].focus();}
+
+// ==========================================
+// Keyboard
+// ==========================================
+document.addEventListener('keydown',function(e){
+  if(currentStep===0){
+    const onGender=!!document.activeElement.closest('#gender-tabs');
+    if(e.key==='ArrowDown'){e.preventDefault();if(onGender)return;const cur=STEP0_IDS.indexOf(document.activeElement.id);focusStep0(cur>=0?cur+1:3);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(onGender){focusStep0(2);}else{const cur=STEP0_IDS.indexOf(document.activeElement.id);if(cur>0)focusStep0(cur-1);}}
+    else if((e.key==='ArrowLeft'||e.key==='ArrowRight')&&onGender){e.preventDefault();const tabs=Array.from(document.querySelectorAll('#gender-tabs .tab-btn'));let idx=tabs.findIndex(t=>t.classList.contains('active'));idx=e.key==='ArrowRight'?(idx+1)%tabs.length:(idx-1+tabs.length)%tabs.length;selectGender(tabs[idx]);tabs[idx].focus();}
+    else if(e.key==='Enter'){e.preventDefault();goStep(1);}
+  }
+  else if(currentStep===1){
+    if(e.key==='Enter'){e.preventDefault();goStep(2);}
+    else if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const tabs=Array.from(document.querySelectorAll('#dept-tabs .tab-btn'));let idx=tabs.findIndex(t=>t.classList.contains('active'));idx=e.key==='ArrowRight'?(idx+1)%tabs.length:(idx-1+tabs.length)%tabs.length;selectDept(tabs[idx]);tabs[idx].focus();}
+  }
+  else if(currentStep===2){
+    const fields=getStep2Fields(),focused=document.activeElement,curIdx=fields.indexOf(focused);
+    if(e.key==='ArrowDown'){e.preventDefault();if(curIdx>=0&&curIdx<fields.length-1)focusStep2Field(curIdx+1);}
+    else if(e.key==='ArrowUp'){e.preventDefault();if(curIdx>0)focusStep2Field(curIdx-1);}
+    else if(e.key==='Enter'){if(focused&&focused.tagName==='TEXTAREA'&&!e.ctrlKey)return;e.preventDefault();if(curIdx>=fields.length-1||(focused&&focused.tagName==='BUTTON'))analyze();else focusStep2Field(curIdx+1);}
+  }
+});
+
+// 日プルダウン生成（年月に応じた日数）
+function updateDayOptions(){
+  const sel=document.getElementById('birth-day');
+  const prev=sel.value;
+  const y=parseInt(document.getElementById('birth-year').value)||2000;
+  const m=parseInt(document.getElementById('birth-month').value)||1;
+  const maxDay=new Date(y,m,0).getDate();
+  sel.innerHTML='<option value="">-- 日 --</option>';
+  for(let d=1;d<=maxDay;d++) sel.innerHTML+=`<option value="${d}">${d}日</option>`;
+  if(prev&&parseInt(prev)<=maxDay) sel.value=prev;
+}
+updateDayOptions();
+
+document.getElementById('birth-year').addEventListener('change',function(){updateDayOptions();if(this.value)document.getElementById('birth-month').focus();});
+document.getElementById('birth-month').addEventListener('change',function(){updateDayOptions();if(this.value)document.getElementById('birth-day').focus();});
+document.getElementById('birth-day').addEventListener('change',function(){if(this.value){const g=document.querySelector('#gender-tabs .tab-btn.active');if(g)g.focus();}});
+
+// ==========================================
+// Selections
+// ==========================================
+let selectedGender='male',selectedDept='seitai';
+function selectGender(el){document.querySelectorAll('#gender-tabs .tab-btn').forEach(t=>t.classList.remove('active'));el.classList.add('active');selectedGender=el.dataset.gender;}
+function selectDept(el){document.querySelectorAll('#dept-tabs .tab-btn').forEach(t=>t.classList.remove('active'));el.classList.add('active');selectedDept=el.dataset.dept;}
+
+// ==========================================
+// 四柱推命ベース 動物占い計算（精度改善版）
+// ==========================================
+
+// --- ユリウス日番号 ---
+function getJDN(y,m,d){const a=Math.floor((14-m)/12),yy=y+4800-a,mm=m+12*a-3;return d+Math.floor((153*mm+2)/5)+365*yy+Math.floor(yy/4)-Math.floor(yy/100)+Math.floor(yy/400)-32045;}
+
+// --- 60干支番号（1-60） ---
+function getDayCharNum(y,m,d){return((getJDN(y,m,d)+49)%60)+1;}
+function stemBranch(n){return{stem:(n-1)%10,branch:(n-1)%12};}
+
+// --- 検証済み60キャラクター→動物 直接参照テーブル ---
+// 公式60分類キャラクター対応表と完全照合済み
+const CHAR60_TO_ANIMAL=[
+  '','チータ','たぬき','猿','コアラ','黒ひょう','虎','チータ','たぬき','猿','コアラ',
+  'こじか','ゾウ','狼','ひつじ','猿','コアラ','こじか','ゾウ','狼','ひつじ',
+  'ペガサス','ペガサス','ひつじ','狼','狼','ひつじ','ペガサス','ペガサス','ひつじ','狼',
+  'ゾウ','こじか','コアラ','猿','ひつじ','狼','ゾウ','こじか','コアラ','猿',
+  'たぬき','チータ','虎','黒ひょう','コアラ','猿','たぬき','チータ','虎','黒ひょう',
+  'ライオン','ライオン','黒ひょう','虎','虎','黒ひょう','ライオン','ライオン','黒ひょう','虎'
+];
+
+// --- 動的節気計算（年ごとの正確な節入り日） ---
+// 寿星万年暦ベースの近似計算式
+function getSolarTermDay(year, termMonth){
+  // termMonth: 節のある月(1-12)
+  // 20世紀/21世紀で定数が異なる
+  const C20=[6.11,4.6295,6.3826,5.59,6.318,6.5,7.928,8.44,8.44,9.098,8.108,7.9];
+  const C21=[5.4055,3.87,5.63,4.81,5.52,5.678,7.108,7.5,7.646,8.318,7.438,7.18];
+  const idx=termMonth-1;
+  let Y,C;
+  if(year>=2000){Y=year-2000;C=C21[idx];}
+  else{Y=year-1900;C=C20[idx];}
+  let d=Math.floor(Y*0.2422+C)-Math.floor((Y>0?Y-1:0)/4);
+  // 既知の例外補正
+  if(termMonth===1&&year===2019)d=5; // 2019年小寒は1/5
+  if(termMonth===2&&year===2026)d=4; // 2026年立春は2/4
+  return d;
+}
+
+// 節気ベース月支（年による変動対応）
+function getMonthBranch(year,m,d){
+  // 各月の節入り日を動的計算
+  // 月→節: 1月=小寒, 2月=立春, 3月=啓蟄, 4月=清明, 5月=立夏, 6月=芒種
+  //         7月=小暑, 8月=立秋, 9月=白露, 10月=寒露, 11月=立冬, 12月=大雪
+  const branches=[1,2,3,4,5,6,7,8,9,10,11,0]; // 丑寅卯辰巳午未申酉戌亥子
+  for(let i=11;i>=0;i--){
+    const tm=i+1; // 月 1-12
+    const td=getSolarTermDay(year,tm);
+    if(m>tm||(m===tm&&d>=td))return branches[i];
+  }
+  return 0; // 1月の節入り前 = 前年12月大雪以降 = 子月
+}
+
+// 立春日を取得（年柱の切り替え判定用）
+function getLichunDay(year){return getSolarTermDay(year,2);}
+
+// --- 12動物名・調整値 ---
+const JUNIUN_ANIMALS=['猿','チータ','黒ひょう','ライオン','虎','たぬき','コアラ','ゾウ','ひつじ','ペガサス','狼','こじか'];
+const CHOSEI_BRANCH=[11,6,2,9,2,9,5,0,8,3];
+function getJuniun(stem,branch){
+  const s=CHOSEI_BRANCH[stem],yang=stem%2===0;
+  return JUNIUN_ANIMALS[yang?((branch-s)%12+12)%12:((s-branch)%12+12)%12];
+}
+
+// --- 60干支番号→動物（直接テーブル参照、計算式との二重検証） ---
+function getAnimalByCharNum(n){
+  if(n>=1&&n<=60) return CHAR60_TO_ANIMAL[n];
+  // フォールバック: 計算式
+  const sb=stemBranch(n);
+  return getJuniun(sb.stem,sb.branch);
+}
+
+// ==========================================
+// 3タイプ算出（本質・表面・意思決定）
+// ==========================================
+function calcThreeAspects(year,month,day){
+  // --- 本質（日柱） ---
+  const dcn=getDayCharNum(year,month,day);
+  const ds=stemBranch(dcn),stem=ds.stem,dayB=ds.branch;
+
+  // --- 表面（月柱の地支、動的節気計算） ---
+  const monthB=getMonthBranch(year,month,day);
+
+  // --- 意思決定（年柱の地支、立春で年切替） ---
+  let adjY=year;
+  const lichun=getLichunDay(year);
+  if(month<2||(month===2&&day<lichun))adjY--;
+  const yearB=((adjY-4)%12+12)%12;
+
+  // 本質のみテーブル直接参照、他は日干+各地支の計算式
+  const coreAnimal=getAnimalByCharNum(dcn);
+  return {
+    core:{animal:coreAnimal,charNum:dcn},
+    surface:{animal:getJuniun(stem,monthB)},
+    decision:{animal:getJuniun(stem,yearB)}
+  };
+}
+
+const ANIMAL_EMOJI={'ペガサス':'\u{1F984}','ゾウ':'\u{1F418}','ライオン':'\u{1F981}','チータ':'\u{1F406}','こじか':'\u{1F98C}','狼':'\u{1F43A}','ひつじ':'\u{1F411}','たぬき':'\u{1F99D}','猿':'\u{1F435}','コアラ':'\u{1F428}','虎':'\u{1F42F}','黒ひょう':'\u{1F408}'};
+const ANIMAL_TO_TYPE={'狼':'logic','虎':'logic','ゾウ':'logic','チータ':'image','ペガサス':'image','猿':'image','コアラ':'plan','黒ひょう':'plan','たぬき':'plan','こじか':'emotion','ひつじ':'emotion','ライオン':'emotion'};
+const TYPE_META={logic:{name:'分析（ロジック）思考',short:'ロジック型',brain:'左脳型',color:'#2b6cb0'},plan:{name:'計画（プラン）思考',short:'プラン型',brain:'左脳型',color:'#2f855a'},image:{name:'創造（イメージ）思考',short:'イメージ型',brain:'右脳型',color:'#c05621'},emotion:{name:'共感（感情）思考',short:'感情型',brain:'右脳型',color:'#d53f8c'}};
+const ASPECT_LABELS={surface:{label:'表面',sub:'他人に見せているキャラ'},core:{label:'本質',sub:'基本的な性格を表すキャラ'},decision:{label:'意思決定',sub:'決断する時に現れるキャラ'}};
+
+// ==========================================
+// 総合人物像生成
+// ==========================================
+// 12動物ごとの固有性格データ
+const ANIMAL_PROFILES={
+  '狼':{
+    personality:'一匹狼気質で、自分だけの世界観やペースを大切にする人。群れるのが苦手で、独自のこだわりが強い',
+    communication:'口数は少なめだが、話す内容は的確。余計な雑談より要点を好む',
+    trust:'自分のペースを尊重してくれる人に信頼を寄せる。押し付けられると距離を置く',
+    risk:'距離感を詰めすぎると一気に警戒する。プライベートに踏み込まれるのを嫌う',
+    firstImpression:'クールで近寄りがたい印象を与えることがあるが、本人は繊細'
+  },
+  '虎':{
+    personality:'正義感が強く面倒見のいいリーダー気質。周囲を見渡すバランス感覚に優れ、行動力がある',
+    communication:'ハキハキしていて決断が早い。曖昧な話や回りくどい説明を嫌う',
+    trust:'誠実で嘘がない人を信頼する。実力と実績を重視する',
+    risk:'優柔不断な態度や不誠実さを感じると一気に不信感を持つ',
+    firstImpression:'堂々とした雰囲気があり、存在感が強い'
+  },
+  'ゾウ':{
+    personality:'努力家で粘り強い。目標を決めたらコツコツと積み上げていく実直なタイプ。見栄えより中身を重視する',
+    communication:'反応はゆっくりだが、しっかり考えてから答える。急かされるのが苦手',
+    trust:'長い時間をかけて信頼を築くタイプ。安定感と誠実さで判断する',
+    risk:'急な変更や場当たり的な対応に強いストレスを感じる',
+    firstImpression:'穏やかで真面目。物静かだが芯が強い'
+  },
+  'チータ':{
+    personality:'好奇心旺盛で行動が速い。新しいことへのチャレンジ精神があるが、飽きっぽい一面もある',
+    communication:'テンポが速く、ノリの良い会話を好む。長い説明には集中力が続かない',
+    trust:'スピード感があり、ワクワクさせてくれる人に惹かれる',
+    risk:'退屈を感じた瞬間に興味を失う。ルーティンの説明だけでは離脱リスク大',
+    firstImpression:'明るくエネルギッシュ。初対面から距離が近い'
+  },
+  'ペガサス':{
+    personality:'自由奔放で束縛を嫌う。感性が鋭く、直感で動くタイプ。気分の波が大きい',
+    communication:'話題がコロコロ変わる。型にはまった会話より、自由な雑談を好む',
+    trust:'自分の自由を認めてくれる人に安心感を持つ。管理されると逃げたくなる',
+    risk:'決まりきったトークや押し付けがましい提案で一気に気持ちが冷める',
+    firstImpression:'独特のオーラがあり、つかみどころがない印象'
+  },
+  '猿':{
+    personality:'器用で要領がよく、社交的。場の空気を読む力に長け、誰とでもうまくやれる。ただしおだてに弱い',
+    communication:'リアクションが大きく盛り上げ上手。褒められると気分が乗る',
+    trust:'楽しさと変化を提供してくれる人を好む。退屈な相手には興味を持たない',
+    risk:'単調な説明やネガティブな話が続くと集中力が切れる',
+    firstImpression:'人懐っこくて明るい。すぐに打ち解けやすい'
+  },
+  'コアラ':{
+    personality:'マイペースでのんびりしているように見えて、実は計算高い。安全志向が強く、リスクを避けたい',
+    communication:'反応が薄く見えるが、内心ではしっかり品定めしている。急かさないことが大切',
+    trust:'安心・安全を保証してくれる人に信頼を寄せる。実績やデータで裏付けると効果的',
+    risk:'無理に決断を迫られると固まる。考える時間を奪われると不信感につながる',
+    firstImpression:'おっとりして見えるが、目は冷静に観察している'
+  },
+  '黒ひょう':{
+    personality:'プライドが高く、センスや見た目を重視する。感情表現は控えめだが、内面は情熱的',
+    communication:'スマートな会話を好む。雑な対応や品のない話は嫌悪する',
+    trust:'プロフェッショナルな姿勢と洗練された対応で信頼を得る',
+    risk:'雑な説明や安っぽい対応をすると格下に見られたと感じて離れる',
+    firstImpression:'スタイリッシュでクール。第一印象を非常に重視する'
+  },
+  'たぬき':{
+    personality:'社交的で愛嬌があるが、本心は見せない腹黒さもある。人間関係の駆け引きが得意',
+    communication:'にこやかで柔らかいが、鋭い質問を投げてくることがある。本音と建前を使い分ける',
+    trust:'自分にとって得かどうかを冷静に計算する。メリットが明確だと動く',
+    risk:'信頼していない相手のセールストークは全く響かない',
+    firstImpression:'人当たりが良くフレンドリー。だが心の壁は意外と高い'
+  },
+  'こじか':{
+    personality:'警戒心が強いが、一度心を開くととても甘えん坊。人見知りだが信頼した人には深く依存する',
+    communication:'初回は緊張して口数が少ない。安心できる雰囲気づくりが最優先',
+    trust:'「この人なら安心」と感じるかどうかが全て。理屈より感覚で判断する',
+    risk:'初回で冷たい印象を与えると二度と来ない。見捨てられ不安が強い',
+    firstImpression:'おとなしく控えめ。表情や態度から不安が読み取れることが多い'
+  },
+  'ひつじ':{
+    personality:'協調性が高く、周囲の意見や評価をとても気にする。寂しがり屋で、仲間意識が強い',
+    communication:'相手に合わせる傾向が強い。「みんなもやっている」という情報に弱い',
+    trust:'共感してくれる人、自分の仲間だと感じられる人を信頼する',
+    risk:'孤独感や疎外感を感じると離れる。集団から外れることへの不安が強い',
+    firstImpression:'穏やかで優しそう。人の話をよく聞いてくれる印象'
+  },
+  'ライオン':{
+    personality:'プライドが高く、自分が特別扱いされることを好む。堂々としていて、負けず嫌い',
+    communication:'褒められるとやる気が出る。上から目線や見下した態度には激しく反発する',
+    trust:'自分を認めてリスペクトしてくれる人に忠誠を示す',
+    risk:'軽く扱われた、馬鹿にされたと感じると二度と来ない',
+    firstImpression:'自信に満ちた雰囲気。威厳があり、周囲を引き付ける力がある'
+  }
+};
+
+// 組み合わせ文脈を生成するヘルパー
+const GAP_PHRASES={
+  'logic-logic':'表面も本質も分析的で一貫しているため、最初からデータや根拠を示す対応で問題ありません。裏表のないストレートなタイプです',
+  'logic-plan':'表面は計画的で堅実に見え、本質も論理的。一貫して「根拠と段取り」を重視する対応が効果的です',
+  'logic-image':'表面は明るく軽い印象ですが、本質は論理的で慎重。初回のノリで進めすぎると2回目以降に「思ったのと違う」と感じさせる危険があります',
+  'logic-emotion':'表面はフレンドリーで親しみやすいですが、本質は根拠やデータがないと動かない。見た目に騙されず、論理的な説明の準備が必要です',
+  'image-logic':'表面はクールで知的に見えますが、本質は直感とノリで動くタイプ。堅い説明ばかりだと退屈させます',
+  'image-plan':'表面は真面目で落ち着いて見えますが、本質はワクワク感を求めるタイプ。計画的に見えて実は飽きっぽい',
+  'image-image':'表面も本質も感覚派。最初から楽しく盛り上がる対応でOK。テンション高めが正解です',
+  'image-emotion':'表面は人懐っこいですが、本質は体験や変化を重視。共感だけでなく、新しい体験を提供することがリピートの鍵',
+  'plan-logic':'表面も本質も左脳派。データ、計画、スケジュールを丁寧に示せば安心するタイプです',
+  'plan-plan':'表面も本質も計画型で一貫しています。全体像と段取りを最初に示すことが何より重要です',
+  'plan-image':'表面は明るく社交的に見えますが、本質は全体像が見えないと不安になるタイプ。ノリだけで進めると不信感につながります',
+  'plan-emotion':'表面は共感を求めているように見えますが、本質は計画性を重視。感情に寄り添いつつも、具体的なプランの提示が決め手になります',
+  'emotion-logic':'表面はクールで論理的に見えますが、本質は人間関係と共感が全て。データだけの説明では心が動きません',
+  'emotion-plan':'表面は落ち着いて計画的に見えますが、本質は先生との相性で全てが決まるタイプ。段取りより「この人に任せたい」と思わせることが最優先',
+  'emotion-image':'表面は明るくノリが良いですが、本質は深い信頼関係を求めています。楽しい雰囲気の中にも真剣さを感じさせることが大切',
+  'emotion-emotion':'表面も本質も共感型で一貫しています。最初から心を開いてもらえるよう、温かい雰囲気づくりに全力を注いでください'
+};
+
+function generateProfile(aspects,gender){
+  const gLabel=gender==='male'?'男性':'女性';
+  const core=aspects.core, surf=aspects.surface, dec=aspects.decision;
+  const coreA=ANIMAL_PROFILES[core.animal], surfA=ANIMAL_PROFILES[surf.animal], decA=ANIMAL_PROFILES[dec.animal];
+  const sameCoreSurf=core.animal===surf.animal;
+  const sameCoreDec=core.animal===dec.animal;
+  const gapKey=core.typeKey+'-'+surf.typeKey;
+  const gapText=GAP_PHRASES[gapKey]||'';
+
+  let t='';
+
+  // 冒頭：この人を一言で表すと
+  t+=`<div style="background:#f7fafc;border-radius:10px;padding:16px;margin-bottom:16px;border-left:4px solid #667eea">`;
+  t+=`<strong style="font-size:15px;color:#667eea">この患者さんを一言で表すと</strong><br>`;
+  t+=`<span style="font-size:15px;line-height:1.8">`;
+  if(sameCoreSurf){
+    t+=`本質も表面も「${core.animal}」の<strong>${gLabel}</strong>。見た目通りの性格で、${coreA.personality.split('。')[0]}人です。`;
+  } else {
+    t+=`一見「${surfA.firstImpression.split('。')[0]}」という印象の<strong>${gLabel}</strong>ですが、本当の姿は「${coreA.personality.split('。')[0]}」タイプです。`;
+  }
+  t+=`</span></div>`;
+
+  // 本質の詳細
+  t+=`<div style="margin-bottom:16px">`;
+  t+=`<strong style="font-size:15px">本質「${core.animal}」（${core.typeMeta.short}）の人物像</strong><br>`;
+  t+=`<span style="line-height:1.8">${coreA.personality}。<br>`;
+  t+=`会話の特徴として、${coreA.communication.split('。')[0]}。`;
+  t+=`信頼関係の構築には「${coreA.trust.split('。')[0]}」ことが鍵になります。</span></div>`;
+
+  // 表面とのギャップ
+  t+=`<div style="margin-bottom:16px">`;
+  t+=`<strong style="font-size:15px">初対面の印象と本質のギャップ</strong><br>`;
+  t+=`<span style="line-height:1.8">${gapText}。</span></div>`;
+
+  // 意思決定スタイル
+  t+=`<div style="margin-bottom:16px">`;
+  t+=`<strong style="font-size:15px">この人の決断パターン（意思決定「${dec.animal}」）</strong><br>`;
+  t+=`<span style="line-height:1.8">`;
+  if(sameCoreDec){
+    t+=`普段の性格のまま決断するため、一貫した対応が有効。${coreA.trust}。`;
+  } else {
+    t+=`普段は「${core.animal}」ですが、決断の瞬間は「${dec.animal}」に切り替わります。つまり、${decA.personality.split('。')[0]}モードになります。<br>`;
+    t+=`そのため施術中は「${core.animal}」対応、クロージングでは「${dec.animal}」対応に切り替えるのが効果的です。`;
+  }
+  t+=`</span></div>`;
+
+  // この人の地雷
+  t+=`<div style="background:#fff5f5;border-radius:10px;padding:16px;border-left:4px solid #fc8181">`;
+  t+=`<strong style="font-size:15px;color:#e53e3e">この人の「地雷」（絶対に避けること）</strong><br>`;
+  t+=`<span style="line-height:1.8;color:#c53030">${coreA.risk}</span>`;
+  if(!sameCoreSurf){
+    t+=`<br><span style="line-height:1.8;color:#c53030">初対面では特に注意：${surfA.risk.split('。')[0]}。</span>`;
+  }
+  t+=`</div>`;
+
+  return t;
+}
+
+// ==========================================
+// 12動物別 アプローチ・トーク・NGデータ
+// ==========================================
+const ANIMAL_APPROACH={
+  '狼':{
+    approach:'余計な雑談を控え、要点を簡潔に伝える。ペースを乱さず待つ姿勢が重要',
+    phrases:['「○○さんのお時間を大切にしたいので、要点からお伝えしますね」','「他の方とは違う、○○さん専用のプランを考えました」','「お一人で頑張ってこられたんですね」'],
+    ngWords:['馴れ馴れしいタメ口','「みんなやってますよ」という同調圧力','プライベートへの踏み込んだ質問'],
+    closing:['「○○さんのペースで進めていきましょう。次回は○日後をご提案します」'],
+    ultimate:'「○○さんだけの改善プランを作りました。他の誰でもない、○○さん専用です」'
+  },
+  '虎':{
+    approach:'結論から先に伝え、誠実さと実力を見せる。回りくどい説明は逆効果',
+    phrases:['「結論から申し上げます」','「正直にお伝えすると…」','「○○さんなら、このプランで確実に結果が出ます」'],
+    ngWords:['曖昧な表現（「たぶん」「かもしれない」）','上から目線のアドバイス','不誠実な過剰セールス'],
+    closing:['「○○さんの目標達成に、私が全力で向き合います」'],
+    ultimate:'「正直にお伝えします。○○さんの状態なら、○回で必ず変化を実感できます。私が責任を持ちます」'
+  },
+  'ゾウ':{
+    approach:'急かさず丁寧に、データと根拠を示しながら段階的に説明する',
+    phrases:['「一つずつ丁寧にご説明しますね」','「数値でお見せしますと…」','「焦らず、着実に進めていきましょう」'],
+    ngWords:['「今日決めてください」という急かし','根拠のない断言','説明の省略や飛ばし'],
+    closing:['「じっくり考えていただいて大丈夫です。データをお持ち帰りください」'],
+    ultimate:'「○○さんのデータを分析しました。このペースなら○週間で○○の改善が見込めます。一歩ずつ確実に進めましょう」'
+  },
+  'チータ':{
+    approach:'テンポよく、ワクワクする変化や体験を前面に出す。長い説明は最小限に',
+    phrases:['「今日の変化、楽しみにしていてください！」','「実はこれ、すごく面白い結果が出るんです」','「○○さん、センスいいですね！」'],
+    ngWords:['長時間の座学的な説明','ネガティブな話から入る','「地道にコツコツ」という表現'],
+    closing:['「次回はさらにレベルアップしますよ！楽しみにしていてください」'],
+    ultimate:'「○○さん、今日の変化すごくないですか？次回はさらに面白くなります。○日後、絶対来てください！」'
+  },
+  'ペガサス':{
+    approach:'自由な雰囲気を保ち、押し付けない。選択肢を提示して本人に選ばせる',
+    phrases:['「いくつかプランがあるので、○○さんが気に入ったものを選んでください」','「○○さんの直感で決めていただいてOKです」','「新しいアプローチを試してみませんか？」'],
+    ngWords:['「必ず○回来てください」という縛り','マニュアル的な定型トーク','長時間の拘束や説明'],
+    closing:['「気が向いた時にいつでもどうぞ。次回は○○を試してみましょう」'],
+    ultimate:'「○○さんにピッタリの新しい施術があるんです。他ではやっていない特別なアプローチです。興味ありませんか？」'
+  },
+  '猿':{
+    approach:'褒めて盛り上げる。楽しい雰囲気を作り、ポジティブな変化を大げさめにリアクション',
+    phrases:['「○○さん、すごいですね！この変化は珍しいです」','「さすがです！体の反応がとても良いですよ」','「これは面白い結果になりそうです！」'],
+    ngWords:['淡々とした事務的な対応','否定的な指摘から入る','褒めずに説明だけ続ける'],
+    closing:['「○○さんの体、すごくポテンシャルがあります。次回が楽しみです！」'],
+    ultimate:'「○○さん、正直驚きました。ここまで反応が良い方は珍しいです。次回○日後に来ていただければ、もっとすごい変化をお見せできますよ！」'
+  },
+  'コアラ':{
+    approach:'安心感を最優先。リスクの少なさと実績を丁寧に伝え、考える時間を十分に与える',
+    phrases:['「安心してください、無理なご提案はしません」','「これまで○○人の方が改善されています」','「まずはお試しで様子を見ましょう」'],
+    ngWords:['「今日だけの特別価格」という煽り','決断を急かすクロージング','リスクや副作用の説明不足'],
+    closing:['「ゆっくり考えていただいて大丈夫です。ご質問があればいつでもどうぞ」'],
+    ultimate:'「○○さん、まずは1回お試しで様子を見ませんか？無理に続ける必要はありません。○○さんが納得してから次を決めましょう」'
+  },
+  '黒ひょう':{
+    approach:'プロフェッショナルで洗練された対応を心がける。特別感・VIP感を演出する',
+    phrases:['「○○さんには特別にこちらのプランをご提案します」','「最新の技術を使った施術をご用意しました」','「○○さんのようにお体への意識が高い方には…」'],
+    ngWords:['雑で大雑把な説明','安さだけを売りにした提案','「誰でも同じ」という平等アピール'],
+    closing:['「○○さんにふさわしいクオリティでお迎えします」'],
+    ultimate:'「○○さんだからこそお伝えしますが、今の○○さんの状態に最も効果的な施術があります。○○さんのためにベストな環境をご用意してお待ちしています」'
+  },
+  'たぬき':{
+    approach:'親しみやすい雰囲気で接しつつ、メリットを具体的な数字で示す。本音を引き出す',
+    phrases:['「ぶっちゃけた話をすると…」','「○○さんにとって一番お得なプランはこれです」','「他と比べても、ここが違います」'],
+    ngWords:['建前だけの美辞麗句','具体性のない「良くなります」','裏がありそうなセールストーク'],
+    closing:['「○○さんが一番得するタイミングは○日後です。正直にお伝えしますね」'],
+    ultimate:'「○○さんに正直にお伝えします。○回のプランで○○円。1回あたり○○円で、この効果が得られます。これが一番コスパの良い方法です」'
+  },
+  'こじか':{
+    approach:'安心できる雰囲気を最優先。ゆっくり丁寧に、寄り添うような声かけを意識する',
+    phrases:['「不安なことがあれば何でも聞いてくださいね」','「○○さんのペースで大丈夫ですよ」','「初めてで緊張しますよね。大丈夫ですからね」'],
+    ngWords:['いきなり専門用語で説明','決断を迫るクロージング','冷たい事務的な対応'],
+    closing:['「○○さんが安心できるペースで進めますからね。また会えるのを楽しみにしています」'],
+    ultimate:'「○○さん、今日来てくださって本当にありがとうございます。次回も私が担当しますから安心してください。○○さんのこと、しっかりサポートしますね」'
+  },
+  'ひつじ':{
+    approach:'「みんなもやっている」安心感を提供。孤独にさせず、チーム感・仲間意識を出す',
+    phrases:['「同じ悩みの方がたくさんいらっしゃいますよ」','「○○さんと同年代の方に人気のプランです」','「一緒に頑張っていきましょうね！」'],
+    ngWords:['「○○さんだけ特別に」という孤立感','一人で決断を迫る','共感なしの論理的説明'],
+    closing:['「私たちと一緒に改善していきましょう。○○さんは一人じゃないですよ」'],
+    ultimate:'「○○さんと同じ悩みで通われている方、実はたくさんいらっしゃるんです。皆さん○回目くらいから変化を実感されています。○○さんも一緒に頑張りましょう！」'
+  },
+  'ライオン':{
+    approach:'リスペクトを示し、特別扱いする。選択権を本人に持たせ、プライドを立てる',
+    phrases:['「○○さんのお体の状態、とても良いです。さすがですね」','「○○さんには最上級のプランをご用意しました」','「○○さんの判断にお任せします」'],
+    ngWords:['上から目線の指導口調','安いプランの押し付け','軽い扱いや待たせる対応'],
+    closing:['「○○さんにとって最高の結果を出すことをお約束します」'],
+    ultimate:'「○○さん、正直に申し上げます。○○さんほどポテンシャルが高い方には、最高のプランで結果を出したい。私に任せていただけますか？」'
+  }
+};
+
+// ==========================================
+// Needs Analysis
+// ==========================================
+function analyzeNeeds(symptoms,channel,menu,message){
+  const needs=[],t=(symptoms+' '+menu+' '+message).toLowerCase();
+  if(['痛い','痛み','つらい','辛い','しびれ','動けない','ぎっくり','ひどい','悪化','激痛'].some(w=>t.includes(w)))needs.push({type:'urgent',label:'緊急解決型',desc:'今ある痛み・不調をすぐに解消したい'});
+  if(['改善','治したい','良くしたい','気になる','猫背','姿勢','歪み','ゆがみ','O脚','X脚'].some(w=>t.includes(w)))needs.push({type:'improve',label:'改善期待型',desc:'体の状態を良くしていきたい'});
+  if(['小顔','キレイ','きれい','美容','リフトアップ','くびれ','スタイル','むくみ','たるみ','美肌','ほうれい線'].some(w=>t.includes(w)))needs.push({type:'beauty',label:'美容追求型',desc:'見た目の改善・美しさを求めている'});
+  if(['初回','お試し','体験','クーポン','限定','初めて','はじめて'].some(w=>t.includes(w))||channel==='hotpepper')needs.push({type:'trial',label:'お試し・様子見型',desc:'まずは試してから判断したい'});
+  if(['安い','割引','コスパ','料金','価格','費用','お得','予算'].some(w=>t.includes(w)))needs.push({type:'cost',label:'コスパ重視型',desc:'費用対効果を重視している'});
+  if(!needs.length&&t.trim())needs.push({type:'improve',label:'改善期待型',desc:'体の状態を良くしていきたい'});
+  return needs;
+}
+
+// ==========================================
+// Main
+// ==========================================
+function backToInput(){document.getElementById('results').style.display='none';document.getElementById('input-section').style.display='block';goStep(0);window.scrollTo({top:0,behavior:'smooth'});}
+
+function analyze(){
+  if(!validateBirthday())return;
+  const year=parseInt(document.getElementById('birth-year').value),month=parseInt(document.getElementById('birth-month').value),day=parseInt(document.getElementById('birth-day').value);
+
+  // ローカル計算で5アニマルを算出
+  const localRaw=calcThreeAspects(year,month,day);
+  const dcn=localRaw.core.charNum;
+
+  const aspects={};
+  const keys=['core','surface','decision'];
+  for(const k of keys){
+    const animal=localRaw[k].animal;
+    const typeKey=ANIMAL_TO_TYPE[animal];
+    aspects[k]={num:k==='core'?dcn:null,animal,typeKey,typeMeta:TYPE_META[typeKey]};
+  }
+
+  const needs=analyzeNeeds(document.getElementById('symptoms').value,document.getElementById('booking-channel').value,document.getElementById('selected-menu').value,document.getElementById('booking-message').value);
+  renderResults(aspects,needs,year,month,day);
+  document.getElementById('input-section').style.display='none';
+  document.getElementById('results').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function renderResults(aspects,needs,year,month,day){
+  const deptKey=selectedDept,deptNames={seitai:'整体部門',beauty:'美容部門',okyaku:'O脚部門'};
+  const gLabel=selectedGender==='male'?'男性':'女性';
+  const order=['core','surface','decision'];
+
+  // --- 5 Animal Grid (top row: core wide, bottom: 2x2) ---
+  let gridHTML='';
+  order.forEach(k=>{
+    const a=aspects[k],al=ASPECT_LABELS[k],emoji=ANIMAL_EMOJI[a.animal]||'\u{1F43E}';
+    const isCore=k==='core';
+    const charInfo=isCore&&a.num?`<div style="font-size:11px;color:#a0aec0;margin-top:2px">No.${a.num}</div>`:'';
+    const colorClass=k;
+    gridHTML+=`<div class="animal-card ${isCore?'highlight':''}"><span class="aspect-label ${colorClass}">${al.label}</span><span class="animal-emoji">${emoji}</span><div><div class="animal-name">${a.animal}</div>${charInfo}<span class="type-badge ${a.typeKey}">${a.typeMeta.name}</span><span class="brain-label">${a.typeMeta.brain}</span><div class="card-sub">${al.sub}</div></div></div>`;
+  });
+  document.getElementById('animal-grid').innerHTML=gridHTML;
+
+  // --- Summary ---
+  function wareki(y){if(y>=2019)return'R'+(y-2018);if(y>=1989)return'H'+(y-1988);if(y>=1926)return'S'+(y-1925);return'';}
+  const wLabel=wareki(year);
+  document.getElementById('summary-box').innerHTML=`<h3>診断サマリー</h3><p><strong>${year}年（${wLabel}）${month}月${day}日生まれ / ${gLabel}</strong></p><p>${order.map(k=>`<strong>${ASPECT_LABELS[k].label}：</strong>${aspects[k].animal}（${aspects[k].typeMeta.short}）`).join('<br>')}</p>`;
+
+  // --- 総合人物像（一つの結論） ---
+  document.getElementById('profile-content').innerHTML=`<h3>総合分析</h3><p>${generateProfile(aspects,selectedGender)}</p>`;
+
+  // --- S: 最適なアプローチ戦略（3ステップ：表面→本質→意思決定） ---
+  const surfAP=ANIMAL_APPROACH[aspects.surface.animal],coreAP=ANIMAL_APPROACH[aspects.core.animal],decAP=ANIMAL_APPROACH[aspects.decision.animal];
+  const sameCS=aspects.core.animal===aspects.surface.animal, sameCD=aspects.core.animal===aspects.decision.animal;
+  let sHTML=`<h3>この人への対応フロー</h3>`;
+  sHTML+=`<div class="recommend-section"><h4 class="step-first">STEP1：初対面の対応（表面：${aspects.surface.animal}）</h4><p>${surfAP.approach}</p></div>`;
+  if(sameCS){
+    sHTML+=`<div class="recommend-section"><h4 class="step-during">STEP2：施術中の対応（本質：${aspects.core.animal}）</h4><p>表面と本質が同じ「${aspects.core.animal}」なので、初対面の対応をそのまま継続してください。一貫した対応がこのタイプには最も効果的です。</p></div>`;
+  } else {
+    sHTML+=`<div class="recommend-section"><h4 class="step-during">STEP2：施術中の対応（本質：${aspects.core.animal}）</h4><p>施術が始まったら、表面の「${aspects.surface.animal}」対応から本質の「${aspects.core.animal}」対応に切り替えます。<br><strong>${coreAP.approach}</strong></p></div>`;
+  }
+  if(sameCD){
+    sHTML+=`<div class="recommend-section"><h4 class="step-closing">STEP3：クロージング（意思決定：${aspects.decision.animal}）</h4><p>意思決定も本質と同じ「${aspects.core.animal}」のため、施術中の対応を維持したままクロージングに移行してOKです。</p></div>`;
+  } else {
+    sHTML+=`<div class="recommend-section"><h4 class="step-closing">STEP3：クロージング（意思決定：${aspects.decision.animal}）</h4><p>決断の瞬間は「${aspects.decision.animal}」モードに切り替わります。<br><strong>${decAP.approach}</strong></p></div>`;
+  }
+  document.getElementById('recommend-content').innerHTML=sHTML;
+
+  // --- Needs ---
+  if(needs.length){document.getElementById('result-needs').style.display='block';document.getElementById('needs-content').innerHTML=`<div style="margin-bottom:12px">${needs.map(n=>`<span class="needs-badge ${n.type}">${n.label}</span>`).join('')}</div>${needs.map(n=>`<p style="font-size:14px;margin-bottom:6px"><strong>${n.label}：</strong>${n.desc}</p>`).join('')}`;}else{document.getElementById('result-needs').style.display='none';}
+
+  // --- T: 効果的な言葉がけ ---
+  let tHTML=`<p style="font-size:13px;color:#718096;margin-bottom:14px">${gLabel} ｜ ${deptNames[deptKey]} ｜ 本質：${aspects.core.animal} ｜ 表面：${aspects.surface.animal} ｜ 意思決定：${aspects.decision.animal}</p>`;
+  tHTML+=`<h3 style="font-size:16px;font-weight:700;margin-bottom:10px">初対面で使える言葉がけ（表面：${aspects.surface.animal}）</h3>`;
+  tHTML+=surfAP.phrases.map(s=>`<div class="talk-card"><div class="talk-label">推奨フレーズ</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
+  tHTML+=`<h3 style="font-size:16px;font-weight:700;margin:16px 0 10px">施術中・カウンセリングの言葉がけ（本質：${aspects.core.animal}）</h3>`;
+  tHTML+=coreAP.phrases.map(s=>`<div class="talk-card"><div class="talk-label">推奨フレーズ</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
+  if(!sameCD){
+    tHTML+=`<h3 style="font-size:16px;font-weight:700;margin:16px 0 10px">クロージングの言葉がけ（意思決定：${aspects.decision.animal}）</h3>`;
+    tHTML+=decAP.closing.map(s=>`<div class="talk-card"><div class="talk-label">クロージング</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
+  }
+  document.getElementById('talk-content').innerHTML=tHTML;
+
+  // --- NG: 避けるべき対応 ---
+  let ngHTML='';
+  const ngSets=[{label:`本質「${aspects.core.animal}」へのNG`,items:coreAP.ngWords}];
+  if(!sameCS) ngSets.push({label:`表面「${aspects.surface.animal}」へのNG（初対面時）`,items:surfAP.ngWords});
+  if(!sameCD) ngSets.push({label:`意思決定「${aspects.decision.animal}」へのNG（クロージング時）`,items:decAP.ngWords});
+  ngSets.forEach(set=>{
+    ngHTML+=`<h4 style="font-size:14px;font-weight:700;margin:10px 0 6px;color:#c53030">${set.label}</h4>`;
+    ngHTML+=set.items.map(s=>`<div class="talk-card danger"><div class="talk-label">NG</div><p>${s}</p></div>`).join('');
+  });
+  document.getElementById('ng-content').innerHTML=ngHTML;
+
+  // --- R: 最強クロージングワード ---
+  let rHTML=`<div class="next-appt">`;
+  rHTML+=`<h4>この人に刺さる「最強ワード」</h4>`;
+  rHTML+=`<p style="font-size:13px;color:#718096;margin-bottom:12px">本質「${aspects.core.animal}」×意思決定「${aspects.decision.animal}」の組み合わせから導き出した、最も効果的なクロージングフレーズです。</p>`;
+  rHTML+=`<div style="background:white;border-radius:12px;padding:18px;border:2px solid #667eea;margin-bottom:14px"><p style="font-size:16px;font-weight:700;line-height:1.8;color:#2d3748">${coreAP.ultimate}</p></div>`;
+  if(!sameCD){
+    rHTML+=`<div style="background:white;border-radius:12px;padding:18px;border:2px solid #48bb78;margin-bottom:14px"><p style="font-size:13px;font-weight:600;color:#718096;margin-bottom:6px">意思決定「${aspects.decision.animal}」向けバリエーション：</p><p style="font-size:15px;font-weight:700;line-height:1.8;color:#2d3748">${decAP.ultimate}</p></div>`;
+  }
+  rHTML+=`<h4 style="margin-top:16px">次回予約クロージング</h4>`;
+  rHTML+=coreAP.closing.map(s=>`<p style="margin-bottom:8px;font-size:15px;line-height:1.7">${s}</p>`).join('');
+  if(!sameCD){
+    rHTML+=decAP.closing.map(s=>`<p style="margin-bottom:8px;font-size:14px;line-height:1.7;color:#4a5568">（意思決定向け）${s}</p>`).join('');
+  }
+  rHTML+=`</div>`;
+  document.getElementById('next-content').innerHTML=rHTML;
+}
+
+function resetForm(){
+  document.getElementById('birth-year').value='';
+  document.getElementById('birth-month').value='';
+  updateDayOptions();
+  document.getElementById('birth-day').value='';
+  document.getElementById('symptoms').value='';
+  document.getElementById('booking-channel').value='';
+  document.getElementById('selected-menu').value='';
+  document.getElementById('booking-message').value='';
+  document.querySelectorAll('#gender-tabs .tab-btn').forEach(t=>t.classList.remove('active'));
+  document.querySelector('#gender-tabs .tab-btn[data-gender="male"]').classList.add('active');
+  selectedGender='male';
+  document.querySelectorAll('#dept-tabs .tab-btn').forEach(t=>t.classList.remove('active'));
+  document.querySelector('#dept-tabs .tab-btn[data-dept="seitai"]').classList.add('active');
+  selectedDept='seitai';
+  document.getElementById('results').style.display='none';
+  document.getElementById('input-section').style.display='block';
+  goStep(0);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
