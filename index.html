@@ -192,7 +192,7 @@
     <div class="card" id="result-animals"><h2><span class="icon" style="background:#ed8936">!</span> 3つのタイプ診断</h2><div class="animal-grid" id="animal-grid"></div><div class="summary-box" id="summary-box"></div></div>
     <div class="card" id="result-profile"><h2><span class="icon" style="background:#ecc94b">P</span> この人はどういう人？（総合分析）</h2><div class="profile-box" id="profile-content"></div></div>
     <div class="card" id="result-recommend"><h2><span class="icon" style="background:#38a169">S</span> 最適なアプローチ戦略</h2><div class="recommend-box" id="recommend-content"></div></div>
-    <div class="card" id="result-needs" style="display:none"><h2><span class="icon" style="background:#38b2ac">N</span> ニーズ分析</h2><div id="needs-content"></div></div>
+    <div class="card" id="result-needs" style="display:none"><h2><span class="icon" style="background:#3182ce">N</span> 来院情報AI分析</h2><div id="needs-content"></div></div>
     <div class="card" id="result-talk"><h2><span class="icon" style="background:#48bb78">T</span> 効果的な言葉がけ</h2><div id="talk-content"></div></div>
     <div class="card" id="result-ng"><h2><span class="icon" style="background:#fc8181">!</span> NGワード・避けるべき対応</h2><div id="ng-content"></div></div>
     <div class="card" id="result-next"><h2><span class="icon" style="background:#667eea">R</span> 最強クロージングワード</h2><div id="next-content"></div></div>
@@ -696,17 +696,66 @@ const ANIMAL_APPROACH={
 };
 
 // ==========================================
-// Needs Analysis
+// 来院情報AI分析
 // ==========================================
+const CHANNEL_ANALYSIS={
+  'hotpepper':{label:'ホットペッパー',psychology:'比較検討型。複数の院を見比べて来ている可能性が高い。クーポン目当ての場合も多く、初回の印象が全てを決める',urgency:'中',loyalty:'低（他院と比較中）',strategy:'「ここが他と違う」という差別化ポイントを初回で明確に打ち出す。価格だけでなく体験価値で勝負'},
+  'phone':{label:'電話予約',psychology:'行動力がある、または緊急性が高い。わざわざ電話するということは、すぐに解決したい気持ちが強い',urgency:'高',loyalty:'中（直接アクションを起こす積極性あり）',strategy:'電話をかけてきた行動力を褒め、「すぐに対応します」というスピード感を見せる'},
+  'line':{label:'LINE予約',psychology:'手軽さ重視。対面や電話のプレッシャーを避けたいタイプ。テキストでのやり取りを好む',urgency:'中',loyalty:'中（LINEで繋がっている=再接触しやすい）',strategy:'LINEで事前に情報提供し、来院前の不安を解消。施術後もLINEでフォローして関係を維持'},
+  'web':{label:'公式サイト予約',psychology:'しっかり調べてから来るタイプ。院のコンセプトや施術内容を理解した上で予約している',urgency:'中',loyalty:'高（自ら公式サイトを選択）',strategy:'「公式サイトをご覧いただいたんですね」と認知を示し、サイトの内容を深掘りする形でカウンセリング'},
+  'referral':{label:'紹介',psychology:'紹介者への信頼がベース。「○○さんが良いと言っていたから」が来院理由。紹介者の期待を裏切れないプレッシャーもある',urgency:'低',loyalty:'高（人間関係ベースの信頼）',strategy:'「○○さんからお聞きしていますよ」と紹介者との繋がりを強調。紹介者にも結果報告できる形を意識'},
+  'walkin':{label:'直接来院',psychology:'衝動的または切迫している。通りがかりの場合は好奇心、痛みで来た場合は緊急度MAX',urgency:'高',loyalty:'低（まだ院のことを知らない）',strategy:'「今日来てくださってよかったです」と来院自体を肯定。即効性のある結果を出して初回で信頼を獲得'},
+  'repeat':{label:'リピート予約',psychology:'すでに信頼関係あり。継続意欲がある。前回の体験に満足している証拠',urgency:'低',loyalty:'最高',strategy:'「お待ちしていました」と歓迎感を出す。前回の変化を確認し、次のステップを提案'}
+};
+
 function analyzeNeeds(symptoms,channel,menu,message){
-  const needs=[],t=(symptoms+' '+menu+' '+message).toLowerCase();
-  if(['痛い','痛み','つらい','辛い','しびれ','動けない','ぎっくり','ひどい','悪化','激痛'].some(w=>t.includes(w)))needs.push({type:'urgent',label:'緊急解決型',desc:'今ある痛み・不調をすぐに解消したい'});
-  if(['改善','治したい','良くしたい','気になる','猫背','姿勢','歪み','ゆがみ','O脚','X脚'].some(w=>t.includes(w)))needs.push({type:'improve',label:'改善期待型',desc:'体の状態を良くしていきたい'});
-  if(['小顔','キレイ','きれい','美容','リフトアップ','くびれ','スタイル','むくみ','たるみ','美肌','ほうれい線'].some(w=>t.includes(w)))needs.push({type:'beauty',label:'美容追求型',desc:'見た目の改善・美しさを求めている'});
-  if(['初回','お試し','体験','クーポン','限定','初めて','はじめて'].some(w=>t.includes(w))||channel==='hotpepper')needs.push({type:'trial',label:'お試し・様子見型',desc:'まずは試してから判断したい'});
-  if(['安い','割引','コスパ','料金','価格','費用','お得','予算'].some(w=>t.includes(w)))needs.push({type:'cost',label:'コスパ重視型',desc:'費用対効果を重視している'});
-  if(!needs.length&&t.trim())needs.push({type:'improve',label:'改善期待型',desc:'体の状態を良くしていきたい'});
-  return needs;
+  const result={needs:[],channelInfo:null,symptomInsights:[],menuInsights:[],messageInsights:[]};
+  const t=(symptoms+' '+menu+' '+message).toLowerCase();
+
+  // 予約経路分析
+  if(channel&&CHANNEL_ANALYSIS[channel]) result.channelInfo=CHANNEL_ANALYSIS[channel];
+
+  // 症状キーワード分析
+  if(['痛い','痛み','つらい','辛い','しびれ','動けない','ぎっくり','ひどい','悪化','激痛'].some(w=>t.includes(w)))
+    result.needs.push({type:'urgent',label:'緊急解決型',desc:'今ある痛み・不調をすぐに解消したい'});
+  if(['改善','治したい','良くしたい','気になる','猫背','姿勢','歪み','ゆがみ','O脚','X脚','骨盤'].some(w=>t.includes(w)))
+    result.needs.push({type:'improve',label:'改善期待型',desc:'体の状態を良くしていきたい'});
+  if(['小顔','キレイ','きれい','美容','リフトアップ','くびれ','スタイル','むくみ','たるみ','美肌','ほうれい線','二重顎'].some(w=>t.includes(w)))
+    result.needs.push({type:'beauty',label:'美容追求型',desc:'見た目の改善・美しさを求めている'});
+  if(['初回','お試し','体験','クーポン','限定','初めて','はじめて'].some(w=>t.includes(w))||channel==='hotpepper')
+    result.needs.push({type:'trial',label:'お試し・様子見型',desc:'まずは試してから判断したい'});
+  if(['安い','割引','コスパ','料金','価格','費用','お得','予算'].some(w=>t.includes(w)))
+    result.needs.push({type:'cost',label:'コスパ重視型',desc:'費用対効果を重視している'});
+  if(['肩','首','腰','膝','頭痛','背中','股関節'].some(w=>t.includes(w)))
+    result.symptomInsights.push('具体的な部位の悩みあり→施術前に「その部位を重点的に診ます」と伝える');
+  if(['長年','ずっと','昔から','慢性','何年'].some(w=>t.includes(w)))
+    result.symptomInsights.push('長期間の悩み→「よく我慢されましたね」と共感ファーストで対応');
+  if(['他の院','他院','前の','以前','別の','整形外科','病院'].some(w=>t.includes(w)))
+    result.symptomInsights.push('他院からの転院→前院の批判は避け「当院ではこうアプローチします」とポジティブに差別化');
+  if(['不安','心配','怖い','大丈夫'].some(w=>t.includes(w)))
+    result.symptomInsights.push('不安感が強い→安心材料を多めに提供。施術の流れを事前に丁寧に説明');
+
+  // メニュー分析
+  if(menu){
+    if(['初回','体験','お試し','限定'].some(w=>menu.includes(w)))
+      result.menuInsights.push('お試しメニュー選択→「まずは体験」という慎重さ。初回で価値を最大限に体感させることが最重要');
+    if(['クーポン','割引','○○円'].some(w=>menu.includes(w)))
+      result.menuInsights.push('クーポン利用→価格が決め手の可能性。コスパの良さを具体的な数字で示す');
+    if(['60分','90分','長い','プレミアム','特別'].some(w=>menu.includes(w)))
+      result.menuInsights.push('上位メニュー選択→品質重視のタイプ。安さより効果・体験の質をアピール');
+  }
+
+  // メッセージ分析
+  if(message){
+    if(message.length>50) result.messageInsights.push('長文メッセージ→事前に伝えたいことが多い。カウンセリングで「メッセージ拝見しました」と触れると信頼UP');
+    if(['よろしく','お願い','楽しみ'].some(w=>message.includes(w)))
+      result.messageInsights.push('期待感あり→その期待を裏切らない初回体験を設計する');
+    if(['質問','聞きたい','教えて'].some(w=>message.includes(w)))
+      result.messageInsights.push('質問型→知識欲が高い。丁寧に回答し「何でも聞いてください」と伝える');
+  }
+
+  if(!result.needs.length&&t.trim()) result.needs.push({type:'improve',label:'改善期待型',desc:'体の状態を良くしていきたい'});
+  return result;
 }
 
 // ==========================================
@@ -730,14 +779,15 @@ function analyze(){
     aspects[k]={num:k==='core'?dcn:null,animal,typeKey,typeMeta:TYPE_META[typeKey]};
   }
 
-  const needs=analyzeNeeds(document.getElementById('symptoms').value,document.getElementById('booking-channel').value,document.getElementById('selected-menu').value,document.getElementById('booking-message').value);
-  renderResults(aspects,needs,year,month,day);
+  const visitInfo=analyzeNeeds(document.getElementById('symptoms').value,document.getElementById('booking-channel').value,document.getElementById('selected-menu').value,document.getElementById('booking-message').value);
+  renderResults(aspects,visitInfo,year,month,day);
   document.getElementById('input-section').style.display='none';
   document.getElementById('results').style.display='block';
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
-function renderResults(aspects,needs,year,month,day){
+function renderResults(aspects,visitInfo,year,month,day){
+  const needs=visitInfo.needs;
   const deptKey=selectedDept,deptNames={seitai:'整体部門',beauty:'美容部門',okyaku:'O脚部門'};
   const gLabel=selectedGender==='male'?'男性':'女性';
   const order=['core','surface','decision'];
@@ -783,8 +833,58 @@ function renderResults(aspects,needs,year,month,day){
   }
   document.getElementById('recommend-content').innerHTML=sHTML;
 
-  // --- Needs ---
-  if(needs.length){document.getElementById('result-needs').style.display='block';document.getElementById('needs-content').innerHTML=`<div style="margin-bottom:12px">${needs.map(n=>`<span class="needs-badge ${n.type}">${n.label}</span>`).join('')}</div>${needs.map(n=>`<p style="font-size:14px;margin-bottom:6px"><strong>${n.label}：</strong>${n.desc}</p>`).join('')}`;}else{document.getElementById('result-needs').style.display='none';}
+  // --- N: 来院情報AI分析 ---
+  const hasVisitData=visitInfo.channelInfo||needs.length||visitInfo.symptomInsights.length||visitInfo.menuInsights.length||visitInfo.messageInsights.length;
+  if(hasVisitData){
+    document.getElementById('result-needs').style.display='block';
+    let nHTML='';
+
+    // 予約経路分析
+    if(visitInfo.channelInfo){
+      const ch=visitInfo.channelInfo;
+      nHTML+=`<div style="background:#ebf8ff;border-radius:10px;padding:14px;margin-bottom:14px;border-left:4px solid #3182ce">`;
+      nHTML+=`<strong style="color:#2b6cb0">予約経路：${ch.label}</strong>`;
+      nHTML+=`<p style="font-size:14px;line-height:1.7;margin-top:6px"><strong>この経路の患者心理：</strong>${ch.psychology}</p>`;
+      nHTML+=`<p style="font-size:13px;margin-top:4px">緊急度：<strong>${ch.urgency}</strong> ／ リピート可能性：<strong>${ch.loyalty}</strong></p>`;
+      // 性格×経路の掛け合わせ戦略
+      nHTML+=`<div style="background:white;border-radius:8px;padding:12px;margin-top:8px;border:1px solid #bee3f8">`;
+      nHTML+=`<strong style="font-size:13px;color:#2b6cb0">「${corePR.keyword}」×「${ch.label}」の作戦</strong>`;
+      nHTML+=`<p style="font-size:13px;line-height:1.7;margin-top:4px">${ch.strategy}`;
+      nHTML+=`<br>この患者さんは本質「${aspects.core.animal}」なので、${corePR.trust.split('。')[0]}ことが前提。${ch.label}経由×${corePR.keyword}の組み合わせでは、<strong>${
+        ch.label==='ホットペッパー'?corePR.keyword+'タイプは比較検討しているので、初回で「ここしかない」と思わせる体験価値を提供する':
+        ch.label==='電話予約'?'行動力に応えるスピード感のある対応で信頼を勝ち取る':
+        ch.label==='LINE予約'?'施術後もLINEで丁寧にフォロー。テキストでの信頼関係構築がリピートの鍵':
+        ch.label==='紹介'?'紹介者との関係性を大切にしながら、本人自身の信頼も独立して構築する':
+        ch.label==='リピート予約'?'前回の変化を具体的に振り返り、次の目標を一緒に設定する':
+        '初回の体験価値を最大化し、「また来たい」と思わせる'
+      }</strong>ことが重要です。</p></div>`;
+      nHTML+=`</div>`;
+    }
+
+    // ニーズ分析
+    if(needs.length){
+      nHTML+=`<div style="margin-bottom:14px"><strong style="font-size:15px">来院ニーズ</strong><div style="margin:8px 0">${needs.map(n=>`<span class="needs-badge ${n.type}">${n.label}</span>`).join('')}</div>`;
+      needs.forEach(n=>{
+        nHTML+=`<p style="font-size:14px;margin-bottom:4px"><strong>${n.label}：</strong>${n.desc}</p>`;
+      });
+      nHTML+=`</div>`;
+    }
+
+    // 症状・メニュー・メッセージから読み取れること
+    const allInsights=[...visitInfo.symptomInsights,...visitInfo.menuInsights,...visitInfo.messageInsights];
+    if(allInsights.length){
+      nHTML+=`<div style="background:#f0fff4;border-radius:10px;padding:14px;border-left:4px solid #38a169">`;
+      nHTML+=`<strong style="color:#276749">来院情報から読み取れるポイント</strong>`;
+      allInsights.forEach(s=>{
+        nHTML+=`<div class="talk-card" style="margin-top:8px;border-left-color:#38a169"><p style="font-size:13px">${s}</p></div>`;
+      });
+      nHTML+=`</div>`;
+    }
+
+    document.getElementById('needs-content').innerHTML=nHTML;
+  } else {
+    document.getElementById('result-needs').style.display='none';
+  }
 
   // --- T: 効果的な言葉がけ（動物固有フレーズ） ---
   let tHTML=`<p style="font-size:13px;color:#718096;margin-bottom:14px">${gLabel} ｜ ${deptNames[deptKey]} ｜ ${aspects.core.animal}（${corePR.keyword}）× ${aspects.surface.animal} × ${aspects.decision.animal}</p>`;
