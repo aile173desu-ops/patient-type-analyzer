@@ -5,94 +5,124 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>患者タイプ分析 - スマホ版</title>
+<title>患者タイプ分析 - リピート率向上サポート</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { font-family:-apple-system,BlinkMacSystemFont,'Hiragino Kaku Gothic ProN','メイリオ',sans-serif; background:#f0f4f8; color:#2d3748; line-height:1.6; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
-  .header { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:14px 12px; text-align:center; box-shadow:0 4px 15px rgba(102,126,234,0.3); position:sticky; top:0; z-index:100; }
-  .header h1 { font-size:18px; font-weight:700; }
-  .header p { font-size:11px; opacity:0.85; margin-top:2px; }
-  .container { max-width:600px; margin:0 auto; padding:10px; }
-  .card { background:white; border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 2px 10px rgba(0,0,0,0.06); }
-  .card h2 { font-size:16px; margin-bottom:12px; padding-bottom:8px; border-bottom:2px solid #e2e8f0; display:flex; align-items:center; gap:6px; }
-  .card h2 .icon { width:24px; height:24px; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:13px; color:white; flex-shrink:0; }
-  .step { display:none; animation:fadeIn .3s ease; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI','Hiragino Kaku Gothic ProN','メイリオ',sans-serif; background:#f0f4f8; color:#2d3748; line-height:1.6; -webkit-text-size-adjust:100%; -webkit-tap-highlight-color:transparent; }
+  .header { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; padding:20px 30px; text-align:center; box-shadow:0 4px 15px rgba(102,126,234,0.3); }
+  .header h1 { font-size:24px; font-weight:700; }
+  .header p { font-size:13px; opacity:0.85; margin-top:4px; }
+  .container { max-width:960px; margin:0 auto; padding:20px; }
+  .card { background:white; border-radius:16px; padding:24px; margin-bottom:20px; box-shadow:0 2px 12px rgba(0,0,0,0.06); }
+  .card h2 { font-size:18px; margin-bottom:16px; padding-bottom:10px; border-bottom:2px solid #e2e8f0; display:flex; align-items:center; gap:8px; }
+  .card h2 .icon { width:28px; height:28px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; color:white; flex-shrink:0; }
+  .step { display:none; animation:fadeIn .35s ease; }
   .step.active { display:block; }
-  @keyframes fadeIn { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:translateY(0)} }
-  .step-indicator { display:flex; justify-content:center; gap:8px; margin-bottom:14px; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+  .step-indicator { display:flex; justify-content:center; gap:8px; margin-bottom:20px; }
   .step-dot { width:10px; height:10px; border-radius:50%; background:#cbd5e0; transition:all .3s; }
   .step-dot.active { background:#667eea; transform:scale(1.3); }
   .step-dot.done { background:#48bb78; }
-  .input-group { margin-bottom:14px; }
-  .input-group label { display:block; font-size:15px; font-weight:600; margin-bottom:8px; color:#4a5568; }
+  .input-group { margin-bottom:16px; }
+  .input-group label { display:block; font-size:14px; font-weight:600; margin-bottom:6px; color:#4a5568; }
   .input-group label .required { background:#e53e3e; color:white; font-size:10px; padding:2px 6px; border-radius:4px; margin-left:6px; }
-  .input-row { display:flex; gap:8px; flex-wrap:wrap; }
-  input,select,textarea { width:100%; padding:14px; border:2px solid #e2e8f0; border-radius:10px; font-size:16px; transition:border-color .2s; font-family:inherit; min-height:50px; appearance:none; -webkit-appearance:none; background:white; }
-  select { background:white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M6 8L1 3h10z' fill='%23718096'/%3E%3C/svg%3E") no-repeat right 14px center; padding-right:36px; }
+  .input-row { display:flex; gap:10px; flex-wrap:wrap; }
+  input,select,textarea { width:100%; padding:12px 14px; border:2px solid #e2e8f0; border-radius:10px; font-size:16px; transition:border-color .2s; font-family:inherit; }
   input:focus,select:focus,textarea:focus { outline:none; border-color:#667eea; box-shadow:0 0 0 3px rgba(102,126,234,0.15); }
+  .input-row input,.input-row select { flex:1; min-width:80px; }
   textarea { resize:vertical; min-height:80px; }
-  .hint { display:none; }
-  .gender-tabs,.dept-tabs { display:flex; gap:8px; }
-  .tab-btn { padding:14px 10px; border-radius:12px; border:2px solid #e2e8f0; background:white; cursor:pointer; font-size:15px; font-weight:600; transition:all .2s; user-select:none; flex:1; text-align:center; min-height:50px; display:flex; align-items:center; justify-content:center; }
+  .hint { font-size:12px; color:#a0aec0; margin-top:8px; text-align:center; }
+  .hint kbd { background:#edf2f7; border:1px solid #cbd5e0; border-radius:4px; padding:1px 6px; font-size:11px; font-family:inherit; }
+  .gender-tabs,.dept-tabs { display:flex; gap:8px; flex-wrap:wrap; }
+  .tab-btn { padding:10px 20px; border-radius:25px; border:2px solid #e2e8f0; background:white; cursor:pointer; font-size:15px; font-weight:600; transition:all .2s; user-select:none; }
+  .tab-btn:hover { border-color:#667eea; color:#667eea; }
   .tab-btn.active { background:#667eea; color:white; border-color:#667eea; }
-  .btn { display:block; width:100%; padding:16px; border:none; border-radius:12px; font-size:16px; font-weight:700; cursor:pointer; text-align:center; min-height:52px; }
-  .btn:active { transform:scale(0.98); }
-  .btn-primary { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; box-shadow:0 4px 12px rgba(102,126,234,0.3); }
+  .tab-btn:focus { outline:2px solid #667eea; outline-offset:2px; }
+  .btn { display:inline-block; padding:12px 32px; border:none; border-radius:12px; font-size:15px; font-weight:700; cursor:pointer; transition:transform .15s,box-shadow .15s; }
+  .btn:hover { transform:translateY(-2px); }
+  .btn:active { transform:translateY(0); }
+  .btn-primary { background:linear-gradient(135deg,#667eea 0%,#764ba2 100%); color:white; }
+  .btn-primary:hover { box-shadow:0 6px 20px rgba(102,126,234,0.4); }
   .btn-outline { background:white; color:#4a5568; border:2px solid #e2e8f0; }
-  .btn-row { display:flex; flex-direction:column; gap:8px; margin-top:14px; }
+  .btn-outline:hover { border-color:#a0aec0; }
+  .btn-row { display:flex; gap:10px; margin-top:16px; }
   #results { display:none; }
-  .animal-grid { display:flex; flex-direction:column; gap:10px; margin-bottom:16px; }
-  .animal-card { background:#f7fafc; border-radius:12px; padding:14px; text-align:center; border:2px solid #e2e8f0; position:relative; display:flex; align-items:center; gap:12px; text-align:left; }
+  .animal-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-bottom:20px; }
+  .animal-card { background:#f7fafc; border-radius:14px; padding:18px; text-align:center; border:2px solid #e2e8f0; position:relative; }
   .animal-card.highlight { border-color:#667eea; background:#ebf4ff; }
-  .animal-card .aspect-label { position:absolute; top:-9px; left:14px; color:white; font-size:10px; font-weight:700; padding:2px 10px; border-radius:8px; white-space:nowrap; }
+  .animal-card .aspect-label { position:absolute; top:-10px; left:50%; transform:translateX(-50%); color:white; font-size:11px; font-weight:700; padding:2px 12px; border-radius:10px; white-space:nowrap; }
   .animal-card .aspect-label.surface { background:#ed8936; }
   .animal-card .aspect-label.core { background:#667eea; }
   .animal-card .aspect-label.decision { background:#38a169; }
-  .animal-card .animal-emoji { font-size:36px; flex-shrink:0; }
-  .animal-card .animal-name { font-size:17px; font-weight:800; }
-  .animal-card .type-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:11px; font-weight:700; color:white; margin-top:2px; }
+  .animal-card .animal-emoji { font-size:42px; display:block; margin-bottom:4px; }
+  .animal-card .animal-name { font-size:18px; font-weight:800; }
+  .animal-card .type-badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:700; color:white; margin-top:6px; }
   .type-badge.logic { background:#2b6cb0; } .type-badge.plan { background:#2f855a; } .type-badge.image { background:#c05621; } .type-badge.emotion { background:#d53f8c; }
-  .animal-card .brain-label { font-size:11px; color:#718096; margin-top:2px; }
-  .animal-card .card-sub { font-size:10px; color:#a0aec0; margin-top:1px; }
-  .summary-box { background:linear-gradient(135deg,#ebf4ff,#faf5ff); border-radius:12px; padding:14px; margin-bottom:16px; border:1px solid #d6bcfa; }
-  .summary-box h3 { font-size:15px; margin-bottom:8px; color:#553c9a; }
-  .summary-box p { font-size:13px; line-height:1.7; }
-  .profile-box { background:linear-gradient(135deg,#fffff0,#fefcbf); border-radius:12px; padding:14px; border:2px solid #ecc94b; }
-  .profile-box h3 { font-size:16px; font-weight:800; margin-bottom:10px; color:#975a16; }
-  .profile-box p,.profile-box div { font-size:14px; line-height:1.8; }
-  .recommend-box { background:linear-gradient(135deg,#f0fff4,#ebf8ff); border-radius:12px; padding:14px; border:2px solid #48bb78; }
-  .recommend-box h3 { font-size:16px; font-weight:800; margin-bottom:10px; color:#276749; }
-  .recommend-section { margin-bottom:14px; }
-  .recommend-section h4 { font-size:13px; font-weight:700; margin-bottom:4px; padding:3px 8px; border-radius:6px; display:inline-block; color:white; }
+  .animal-card .brain-label { display:block; font-size:11px; color:#718096; margin-top:4px; }
+  .summary-box { background:linear-gradient(135deg,#ebf4ff,#faf5ff); border-radius:14px; padding:20px; margin-bottom:20px; border:1px solid #d6bcfa; }
+  .summary-box h3 { font-size:16px; margin-bottom:10px; color:#553c9a; }
+  .summary-box p { font-size:14px; line-height:1.8; }
+  .profile-box { background:linear-gradient(135deg,#fffff0,#fefcbf); border-radius:14px; padding:22px; border:2px solid #ecc94b; }
+  .profile-box h3 { font-size:17px; font-weight:800; margin-bottom:14px; color:#975a16; }
+  .profile-box p { font-size:15px; line-height:2; }
+  .recommend-box { background:linear-gradient(135deg,#f0fff4,#ebf8ff); border-radius:14px; padding:22px; border:2px solid #48bb78; }
+  .recommend-box h3 { font-size:17px; font-weight:800; margin-bottom:14px; color:#276749; }
+  .recommend-section { margin-bottom:16px; }
+  .recommend-section h4 { font-size:14px; font-weight:700; margin-bottom:6px; padding:4px 10px; border-radius:6px; display:inline-block; color:white; }
   .recommend-section h4.step-first { background:#ed8936; } .recommend-section h4.step-during { background:#667eea; }
   .recommend-section h4.step-closing { background:#38a169; }
-  .recommend-section p { font-size:13px; line-height:1.7; margin-top:4px; }
-  .talk-card { background:#f7fafc; border-radius:10px; padding:12px; margin-bottom:8px; border-left:4px solid #48bb78; }
+  .recommend-section p { font-size:14px; line-height:1.8; margin-top:4px; }
+  .recommend-section .rec-example { background:white; border-radius:8px; padding:10px 14px; margin-top:6px; font-size:13px; color:#4a5568; border:1px solid #c6f6d5; }
+  .talk-card { background:#f7fafc; border-radius:12px; padding:16px; margin-bottom:10px; border-left:4px solid #48bb78; }
   .talk-card.warning { border-left-color:#ed8936; background:#fffaf0; }
   .talk-card.danger { border-left-color:#fc8181; background:#fff5f5; }
-  .talk-card .talk-label { font-size:11px; font-weight:700; letter-spacing:1px; margin-bottom:4px; color:#718096; }
-  .talk-card p { font-size:13px; line-height:1.6; }
-  .talk-card .example { background:white; border-radius:6px; padding:10px; margin-top:6px; font-size:13px; color:#4a5568; border:1px solid #e2e8f0; }
-  .needs-badge { display:inline-block; padding:5px 10px; border-radius:16px; font-size:12px; font-weight:600; margin:2px; }
+  .talk-card .talk-label { font-size:12px; font-weight:700; letter-spacing:1px; margin-bottom:6px; color:#718096; }
+  .talk-card p { font-size:14px; line-height:1.7; }
+  .talk-card .example { background:white; border-radius:8px; padding:10px 14px; margin-top:8px; font-size:13px; color:#4a5568; border:1px solid #e2e8f0; }
+  .needs-badge { display:inline-block; padding:6px 14px; border-radius:20px; font-size:13px; font-weight:600; margin:3px; }
   .needs-badge.urgent { background:#fed7d7; color:#c53030; } .needs-badge.improve { background:#fefcbf; color:#975a16; }
   .needs-badge.beauty { background:#fce4ec; color:#ad1457; } .needs-badge.trial { background:#e8eaf6; color:#283593; }
   .needs-badge.cost { background:#e8f5e9; color:#2e7d32; }
-  .next-appt { background:linear-gradient(135deg,#ebf8ff,#e9d8fd); border-radius:10px; padding:14px; margin-top:10px; }
-  .next-appt h4 { font-size:14px; font-weight:700; margin-bottom:8px; color:#553c9a; }
-  .next-appt p { font-size:13px; line-height:1.7; }
-  .btn-row-bottom { text-align:center; padding:10px 0 50px; display:flex; flex-direction:column; gap:8px; }
-  .btn-row-bottom .btn { width:100%; }
-  @media print { .header{padding:10px;position:static} .card{break-inside:avoid;box-shadow:none;border:1px solid #e2e8f0} #input-section,.btn-row-bottom{display:none!important} #results{display:block!important} }
-  @media (min-width:601px) {
-    .container { padding:20px; }
-    .card { padding:24px; margin-bottom:20px; }
-    .animal-grid { flex-direction:row; }
-    .animal-card { flex-direction:column; text-align:center; flex:1; }
-    .animal-card .aspect-label { left:50%; transform:translateX(-50%); }
-    .btn-row { flex-direction:row; }
-    .btn { width:auto; display:inline-block; }
-    .btn-row-bottom { flex-direction:row; justify-content:center; }
-    .btn-row-bottom .btn { width:auto; }
+  .next-appt { background:linear-gradient(135deg,#ebf8ff,#e9d8fd); border-radius:12px; padding:18px; margin-top:14px; }
+  .next-appt h4 { font-size:15px; font-weight:700; margin-bottom:10px; color:#553c9a; }
+  .next-appt p { font-size:14px; line-height:1.8; }
+  @media print { .header{padding:10px} .card{break-inside:avoid;box-shadow:none;border:1px solid #e2e8f0} #input-section,.btn-row-bottom{display:none!important} #results{display:block!important} }
+  @media (max-width:600px) {
+    .header { padding:16px 12px; }
+    .header h1 { font-size:20px; }
+    .header p { font-size:12px; }
+    .container { padding:10px; }
+    .card { padding:14px; margin-bottom:14px; border-radius:12px; }
+    .card h2 { font-size:16px; margin-bottom:12px; padding-bottom:8px; }
+    .card h2 .icon { width:24px; height:24px; font-size:13px; }
+    .animal-grid { grid-template-columns:1fr; gap:10px; }
+    .animal-card { padding:14px; }
+    .animal-card .animal-emoji { font-size:36px; }
+    .animal-card .animal-name { font-size:16px; }
+    .tab-btn { padding:12px 18px; font-size:14px; flex:1; text-align:center; min-height:44px; }
+    .gender-tabs,.dept-tabs { gap:6px; }
+    .btn { padding:14px 24px; font-size:15px; min-height:48px; }
+    .btn-row { flex-direction:column; }
+    .btn-row .btn { width:100%; text-align:center; }
+    input,select,textarea { padding:14px; font-size:16px; min-height:48px; }
+    .input-group label { font-size:15px; margin-bottom:8px; }
+    .hint { display:none; }
+    .summary-box { padding:14px; }
+    .summary-box p { font-size:13px; }
+    .profile-box { padding:14px; }
+    .profile-box p,.profile-box div { font-size:14px !important; }
+    .recommend-box { padding:14px; }
+    .recommend-section p { font-size:13px; }
+    .recommend-section h4 { font-size:13px; }
+    .talk-card { padding:12px; }
+    .talk-card p,.talk-card .example { font-size:13px; }
+    .next-appt { padding:14px; }
+    .next-appt h4 { font-size:14px; }
+    .next-appt p { font-size:13px; }
+    .needs-badge { font-size:12px; padding:5px 10px; }
+    .btn-row-bottom { flex-direction:column; gap:8px !important; padding:10px 0 40px !important; }
+    .btn-row-bottom .btn { width:100%; text-align:center; }
+    .step-indicator { margin-bottom:14px; }
   }
 </style>
 </head>
@@ -386,112 +416,128 @@ const ASPECT_LABELS={surface:{label:'表面',sub:'他人に見せているキャ
 // ==========================================
 // 総合人物像生成
 // ==========================================
-// 12動物ごとの固有性格データ
+// 12動物ごとの固有性格データ（拡張版）
 const ANIMAL_PROFILES={
   '狼':{
-    personality:'一匹狼気質で、自分だけの世界観やペースを大切にする人。群れるのが苦手で、独自のこだわりが強い',
+    keyword:'孤高のこだわり派',
+    personality:'一匹狼気質で、自分だけの世界観やペースを大切にする。群れるのが苦手で、独自のこだわりが強い',
     communication:'口数は少なめだが、話す内容は的確。余計な雑談より要点を好む',
     trust:'自分のペースを尊重してくれる人に信頼を寄せる。押し付けられると距離を置く',
     risk:'距離感を詰めすぎると一気に警戒する。プライベートに踏み込まれるのを嫌う',
-    firstImpression:'クールで近寄りがたい印象を与えることがあるが、本人は繊細'
+    firstImpression:'クールで近寄りがたい印象だが、本人は繊細',
+    decisionStyle:'独自の基準で判断する。他人の意見に流されず、自分が納得するかどうかが全て。「あなただけの特別なプラン」という提案に弱い',
+    surfaceAdvice:'距離感を保ち、余計な雑談を控えて要点だけ伝える。最初の印象で「この人は自分のペースを乱さない」と思わせることが最優先'
   },
   '虎':{
+    keyword:'行動派リーダー',
     personality:'正義感が強く面倒見のいいリーダー気質。周囲を見渡すバランス感覚に優れ、行動力がある',
     communication:'ハキハキしていて決断が早い。曖昧な話や回りくどい説明を嫌う',
     trust:'誠実で嘘がない人を信頼する。実力と実績を重視する',
     risk:'優柔不断な態度や不誠実さを感じると一気に不信感を持つ',
-    firstImpression:'堂々とした雰囲気があり、存在感が強い'
+    firstImpression:'堂々とした雰囲気があり、存在感が強い',
+    decisionStyle:'即断即決タイプ。「これだ」と思ったら迷わない。結論を先に提示し、誠実さと自信を見せると即決する',
+    surfaceAdvice:'最初から堂々と自信を持って対応する。おどおどした態度は信頼を失う。「結論→理由」の順番で話す'
   },
   'ゾウ':{
-    personality:'努力家で粘り強い。目標を決めたらコツコツと積み上げていく実直なタイプ。見栄えより中身を重視する',
+    keyword:'堅実な努力家',
+    personality:'努力家で粘り強い。目標を決めたらコツコツと積み上げていく実直なタイプ。見栄えより中身を重視',
     communication:'反応はゆっくりだが、しっかり考えてから答える。急かされるのが苦手',
-    trust:'長い時間をかけて信頼を築くタイプ。安定感と誠実さで判断する',
+    trust:'長い時間をかけて信頼を築く。安定感と誠実さで判断する',
     risk:'急な変更や場当たり的な対応に強いストレスを感じる',
-    firstImpression:'穏やかで真面目。物静かだが芯が強い'
+    firstImpression:'穏やかで真面目。物静かだが芯が強い',
+    decisionStyle:'慎重に時間をかけて判断する。データや実績を見て納得してから決める。「焦らなくて大丈夫」と安心させると前向きになる',
+    surfaceAdvice:'急かさず、落ち着いたペースで丁寧に説明する。データや数値を示し、信頼できる専門家という印象を初回で植え付ける'
   },
   'チータ':{
+    keyword:'スピード重視の冒険家',
     personality:'好奇心旺盛で行動が速い。新しいことへのチャレンジ精神があるが、飽きっぽい一面もある',
     communication:'テンポが速く、ノリの良い会話を好む。長い説明には集中力が続かない',
     trust:'スピード感があり、ワクワクさせてくれる人に惹かれる',
     risk:'退屈を感じた瞬間に興味を失う。ルーティンの説明だけでは離脱リスク大',
-    firstImpression:'明るくエネルギッシュ。初対面から距離が近い'
+    firstImpression:'明るくエネルギッシュ。初対面から距離が近い',
+    decisionStyle:'直感で即決する。「面白そう」「やってみたい」と思った瞬間がクロージングのチャンス。考えさせる時間を与えすぎると冷める',
+    surfaceAdvice:'テンション高めで出迎え、最初の30秒で「この人面白い」と思わせる。ダラダラした受付対応は最悪'
   },
   'ペガサス':{
-    personality:'自由奔放で束縛を嫌う。感性が鋭く、直感で動くタイプ。気分の波が大きい',
+    keyword:'自由な感性派',
+    personality:'自由奔放で束縛を嫌う。感性が鋭く、直感で動く。気分の波が大きい',
     communication:'話題がコロコロ変わる。型にはまった会話より、自由な雑談を好む',
     trust:'自分の自由を認めてくれる人に安心感を持つ。管理されると逃げたくなる',
     risk:'決まりきったトークや押し付けがましい提案で一気に気持ちが冷める',
-    firstImpression:'独特のオーラがあり、つかみどころがない印象'
+    firstImpression:'独特のオーラがあり、つかみどころがない',
+    decisionStyle:'気分と直感で決める。論理では動かない。「面白い」「他にない」という特別感が決め手になる',
+    surfaceAdvice:'マニュアル感を出さず、その場の空気に合わせて自然体で対応する。「特別な存在として扱われている」感覚を与える'
   },
   '猿':{
-    personality:'器用で要領がよく、社交的。場の空気を読む力に長け、誰とでもうまくやれる。ただしおだてに弱い',
+    keyword:'社交的なムードメーカー',
+    personality:'器用で要領がよく社交的。場の空気を読む力に長け、誰とでもうまくやれる。おだてに弱い',
     communication:'リアクションが大きく盛り上げ上手。褒められると気分が乗る',
     trust:'楽しさと変化を提供してくれる人を好む。退屈な相手には興味を持たない',
     risk:'単調な説明やネガティブな話が続くと集中力が切れる',
-    firstImpression:'人懐っこくて明るい。すぐに打ち解けやすい'
+    firstImpression:'人懐っこくて明るい。すぐに打ち解けやすい',
+    decisionStyle:'ノリと勢いで決める。「すごい！」と感動した瞬間に財布の紐が緩む。褒めて持ち上げてからクロージングが鉄板',
+    surfaceAdvice:'笑顔で明るく出迎え、すぐに褒めポイントを見つけて伝える。「○○さんすごいですね」の一言で一気に距離が縮まる'
   },
   'コアラ':{
-    personality:'マイペースでのんびりしているように見えて、実は計算高い。安全志向が強く、リスクを避けたい',
+    keyword:'慎重な安全志向派',
+    personality:'マイペースでのんびりしているように見えて、実は計算高い。安全志向が強くリスクを避けたい',
     communication:'反応が薄く見えるが、内心ではしっかり品定めしている。急かさないことが大切',
     trust:'安心・安全を保証してくれる人に信頼を寄せる。実績やデータで裏付けると効果的',
     risk:'無理に決断を迫られると固まる。考える時間を奪われると不信感につながる',
-    firstImpression:'おっとりして見えるが、目は冷静に観察している'
+    firstImpression:'おっとりして見えるが、目は冷静に観察している',
+    decisionStyle:'リスクを徹底的に排除してから決める。「お試しでOK」「無理なら辞めても大丈夫」というセーフティネットがあると動ける',
+    surfaceAdvice:'ガツガツいかず、穏やかなトーンで安心感を最優先に伝える。「無理なご提案はしません」を初期段階で宣言する'
   },
   '黒ひょう':{
-    personality:'プライドが高く、センスや見た目を重視する。感情表現は控えめだが、内面は情熱的',
+    keyword:'洗練されたプライド派',
+    personality:'プライドが高くセンスや見た目を重視する。感情表現は控えめだが、内面は情熱的',
     communication:'スマートな会話を好む。雑な対応や品のない話は嫌悪する',
     trust:'プロフェッショナルな姿勢と洗練された対応で信頼を得る',
     risk:'雑な説明や安っぽい対応をすると格下に見られたと感じて離れる',
-    firstImpression:'スタイリッシュでクール。第一印象を非常に重視する'
+    firstImpression:'スタイリッシュでクール。第一印象を非常に重視する',
+    decisionStyle:'「自分にふさわしいかどうか」で判断する。安さより品質、量より質。特別感とVIP対応が決め手',
+    surfaceAdvice:'清潔感・身だしなみ・言葉遣いをいつも以上に意識する。第一印象で「この人はプロだ」と感じさせないと始まらない'
   },
   'たぬき':{
-    personality:'社交的で愛嬌があるが、本心は見せない腹黒さもある。人間関係の駆け引きが得意',
-    communication:'にこやかで柔らかいが、鋭い質問を投げてくることがある。本音と建前を使い分ける',
+    keyword:'愛嬌ある策略家',
+    personality:'社交的で愛嬌があるが、本心は見せない。人間関係の駆け引きが得意で、損得勘定が働く',
+    communication:'にこやかで柔らかいが、鋭い質問を投げてくる。本音と建前を使い分ける',
     trust:'自分にとって得かどうかを冷静に計算する。メリットが明確だと動く',
     risk:'信頼していない相手のセールストークは全く響かない',
-    firstImpression:'人当たりが良くフレンドリー。だが心の壁は意外と高い'
+    firstImpression:'人当たりが良くフレンドリーだが心の壁は意外と高い',
+    decisionStyle:'損得をシビアに計算する。費用対効果が明確で「自分が得をする」と確信できれば即決。曖昧なメリット提示は逆効果',
+    surfaceAdvice:'フレンドリーに対応しつつも、安易に本音を見せない。相手のペースに合わせて「信頼できる人」という実績を少しずつ積む'
   },
   'こじか':{
-    personality:'警戒心が強いが、一度心を開くととても甘えん坊。人見知りだが信頼した人には深く依存する',
+    keyword:'繊細な甘えん坊',
+    personality:'警戒心が強いが、一度心を開くと甘えん坊。人見知りだが信頼した人には深く依存する',
     communication:'初回は緊張して口数が少ない。安心できる雰囲気づくりが最優先',
     trust:'「この人なら安心」と感じるかどうかが全て。理屈より感覚で判断する',
     risk:'初回で冷たい印象を与えると二度と来ない。見捨てられ不安が強い',
-    firstImpression:'おとなしく控えめ。表情や態度から不安が読み取れることが多い'
+    firstImpression:'おとなしく控えめ。表情や態度から不安が読み取れる',
+    decisionStyle:'「この先生についていきたい」という感情で決める。安心感と「あなたを見捨てません」というメッセージが最強のクロージング',
+    surfaceAdvice:'優しい声のトーンと笑顔で緊張を解く。いきなり説明に入らず「緊張しますよね、大丈夫ですよ」と声をかける'
   },
   'ひつじ':{
-    personality:'協調性が高く、周囲の意見や評価をとても気にする。寂しがり屋で、仲間意識が強い',
+    keyword:'みんなと一緒が安心',
+    personality:'協調性が高く周囲の意見や評価をとても気にする。寂しがり屋で仲間意識が強い',
     communication:'相手に合わせる傾向が強い。「みんなもやっている」という情報に弱い',
     trust:'共感してくれる人、自分の仲間だと感じられる人を信頼する',
     risk:'孤独感や疎外感を感じると離れる。集団から外れることへの不安が強い',
-    firstImpression:'穏やかで優しそう。人の話をよく聞いてくれる印象'
+    firstImpression:'穏やかで優しそう。人の話をよく聞いてくれる',
+    decisionStyle:'「みんなもやっている」「口コミで人気」という社会的証明で安心して決める。一人だけの決断は苦手なので背中を押してあげる',
+    surfaceAdvice:'共感ファーストで対応。「わかります、大変でしたね」と寄り添い、孤独感を感じさせない。チームの一員として迎える'
   },
   'ライオン':{
-    personality:'プライドが高く、自分が特別扱いされることを好む。堂々としていて、負けず嫌い',
+    keyword:'王様気質のプライド派',
+    personality:'プライドが高く特別扱いされることを好む。堂々としていて負けず嫌い',
     communication:'褒められるとやる気が出る。上から目線や見下した態度には激しく反発する',
     trust:'自分を認めてリスペクトしてくれる人に忠誠を示す',
     risk:'軽く扱われた、馬鹿にされたと感じると二度と来ない',
-    firstImpression:'自信に満ちた雰囲気。威厳があり、周囲を引き付ける力がある'
+    firstImpression:'自信に満ちた雰囲気。威厳があり周囲を引き付ける力がある',
+    decisionStyle:'「自分は特別だ」という実感で決める。VIP対応・特別プラン・「○○さんだからこそ」の言葉が最強の決め手',
+    surfaceAdvice:'リスペクトを込めた対応。「お待ちしておりました」と特別感を演出し、名前を積極的に呼ぶ。軽い扱いは絶対NG'
   }
-};
-
-// 組み合わせ文脈を生成するヘルパー
-const GAP_PHRASES={
-  'logic-logic':'表面も本質も分析的で一貫しているため、最初からデータや根拠を示す対応で問題ありません。裏表のないストレートなタイプです',
-  'logic-plan':'表面は計画的で堅実に見え、本質も論理的。一貫して「根拠と段取り」を重視する対応が効果的です',
-  'logic-image':'表面は明るく軽い印象ですが、本質は論理的で慎重。初回のノリで進めすぎると2回目以降に「思ったのと違う」と感じさせる危険があります',
-  'logic-emotion':'表面はフレンドリーで親しみやすいですが、本質は根拠やデータがないと動かない。見た目に騙されず、論理的な説明の準備が必要です',
-  'image-logic':'表面はクールで知的に見えますが、本質は直感とノリで動くタイプ。堅い説明ばかりだと退屈させます',
-  'image-plan':'表面は真面目で落ち着いて見えますが、本質はワクワク感を求めるタイプ。計画的に見えて実は飽きっぽい',
-  'image-image':'表面も本質も感覚派。最初から楽しく盛り上がる対応でOK。テンション高めが正解です',
-  'image-emotion':'表面は人懐っこいですが、本質は体験や変化を重視。共感だけでなく、新しい体験を提供することがリピートの鍵',
-  'plan-logic':'表面も本質も左脳派。データ、計画、スケジュールを丁寧に示せば安心するタイプです',
-  'plan-plan':'表面も本質も計画型で一貫しています。全体像と段取りを最初に示すことが何より重要です',
-  'plan-image':'表面は明るく社交的に見えますが、本質は全体像が見えないと不安になるタイプ。ノリだけで進めると不信感につながります',
-  'plan-emotion':'表面は共感を求めているように見えますが、本質は計画性を重視。感情に寄り添いつつも、具体的なプランの提示が決め手になります',
-  'emotion-logic':'表面はクールで論理的に見えますが、本質は人間関係と共感が全て。データだけの説明では心が動きません',
-  'emotion-plan':'表面は落ち着いて計画的に見えますが、本質は先生との相性で全てが決まるタイプ。段取りより「この人に任せたい」と思わせることが最優先',
-  'emotion-image':'表面は明るくノリが良いですが、本質は深い信頼関係を求めています。楽しい雰囲気の中にも真剣さを感じさせることが大切',
-  'emotion-emotion':'表面も本質も共感型で一貫しています。最初から心を開いてもらえるよう、温かい雰囲気づくりに全力を注いでください'
 };
 
 function generateProfile(aspects,gender){
@@ -500,54 +546,61 @@ function generateProfile(aspects,gender){
   const coreA=ANIMAL_PROFILES[core.animal], surfA=ANIMAL_PROFILES[surf.animal], decA=ANIMAL_PROFILES[dec.animal];
   const sameCoreSurf=core.animal===surf.animal;
   const sameCoreDec=core.animal===dec.animal;
-  const gapKey=core.typeKey+'-'+surf.typeKey;
-  const gapText=GAP_PHRASES[gapKey]||'';
+  const sameAll=sameCoreSurf&&sameCoreDec;
+  const sameSurfDec=surf.animal===dec.animal;
 
   let t='';
 
-  // 冒頭：この人を一言で表すと
+  // 冒頭：この人を一言で表すと（組み合わせ固有）
   t+=`<div style="background:#f7fafc;border-radius:10px;padding:16px;margin-bottom:16px;border-left:4px solid #667eea">`;
   t+=`<strong style="font-size:15px;color:#667eea">この患者さんを一言で表すと</strong><br>`;
   t+=`<span style="font-size:15px;line-height:1.8">`;
-  if(sameCoreSurf){
-    t+=`本質も表面も「${core.animal}」の<strong>${gLabel}</strong>。見た目通りの性格で、${coreA.personality.split('。')[0]}人です。`;
+  if(sameAll){
+    t+=`3タイプすべてが「${core.animal}」の${gLabel}。<strong>「${coreA.keyword}」</strong>を絵に描いたようなタイプで、裏表がありません。対応方針がブレなければ強い信頼関係を築けます。`;
+  } else if(sameCoreSurf){
+    t+=`見た目通りの<strong>「${coreA.keyword}」</strong>タイプの${gLabel}。ただし決断の瞬間は「${decA.keyword}」の顔が現れるため、クロージング時は切り替えが必要です。`;
+  } else if(sameCoreDec){
+    t+=`初対面は「${surfA.keyword}」の印象ですが、中身も決断も<strong>「${coreA.keyword}」</strong>タイプの${gLabel}。初回の表面対応さえ乗り越えれば、一貫した対応でリピートにつなげられます。`;
+  } else if(sameSurfDec){
+    t+=`一見「${surfA.keyword}」に見え、決断時もその印象のまま。しかし本質は<strong>「${coreA.keyword}」</strong>の${gLabel}。表面に惑わされると本質を見誤ります。`;
   } else {
-    t+=`一見「${surfA.firstImpression.split('。')[0]}」という印象の<strong>${gLabel}</strong>ですが、本当の姿は「${coreA.personality.split('。')[0]}」タイプです。`;
+    t+=`「${surfA.keyword}」の仮面の下に<strong>「${coreA.keyword}」</strong>の本性を持つ${gLabel}。しかも決断時は「${decA.keyword}」に豹変するため、<strong>3段階の対応切り替え</strong>が求められるタイプです。`;
   }
   t+=`</span></div>`;
 
-  // 本質の詳細
+  // 本質＝この人の核心
   t+=`<div style="margin-bottom:16px">`;
-  t+=`<strong style="font-size:15px">本質「${core.animal}」（${core.typeMeta.short}）の人物像</strong><br>`;
-  t+=`<span style="line-height:1.8">${coreA.personality}。<br>`;
-  t+=`会話の特徴として、${coreA.communication.split('。')[0]}。`;
-  t+=`信頼関係の構築には「${coreA.trust.split('。')[0]}」ことが鍵になります。</span></div>`;
+  t+=`<strong style="font-size:15px">本質「${core.animal}」＝ ${coreA.keyword}</strong><br>`;
+  t+=`<span style="line-height:1.8">${coreA.personality}。`;
+  t+=` ${coreA.communication}。`;
+  t+=` ${coreA.trust}。</span></div>`;
 
-  // 表面とのギャップ
-  t+=`<div style="margin-bottom:16px">`;
-  t+=`<strong style="font-size:15px">初対面の印象と本質のギャップ</strong><br>`;
-  t+=`<span style="line-height:1.8">${gapText}。</span></div>`;
+  // 表面との関係（重複時は省略）
+  if(!sameCoreSurf){
+    t+=`<div style="margin-bottom:16px">`;
+    t+=`<strong style="font-size:15px">表面「${surf.animal}」との落差に注意</strong><br>`;
+    t+=`<span style="line-height:1.8">初対面の印象は「${surfA.firstImpression}」。`;
+    t+=`しかし本質は「${coreA.keyword}」なので、表面の印象だけで対応を決めると2回目以降にズレが生じます。`;
+    t+=`初回は「${surf.animal}」対応→2回目から「${core.animal}」対応にシフトしてください。</span></div>`;
+  }
 
-  // 意思決定スタイル
+  // 意思決定パターン（動物固有の決断スタイル）
   t+=`<div style="margin-bottom:16px">`;
-  t+=`<strong style="font-size:15px">この人の決断パターン（意思決定「${dec.animal}」）</strong><br>`;
+  t+=`<strong style="font-size:15px">決断パターン「${dec.animal}」＝ ${decA.keyword}</strong><br>`;
   t+=`<span style="line-height:1.8">`;
   if(sameCoreDec){
-    t+=`普段の性格のまま決断するため、一貫した対応が有効。${coreA.trust}。`;
+    t+=`本質と同じ「${core.animal}」のまま決断するので、施術中の対応をそのまま維持してクロージングに移行できます。<br>${coreA.decisionStyle}`;
   } else {
-    t+=`普段は「${core.animal}」ですが、決断の瞬間は「${dec.animal}」に切り替わります。つまり、${decA.personality.split('。')[0]}モードになります。<br>`;
-    t+=`そのため施術中は「${core.animal}」対応、クロージングでは「${dec.animal}」対応に切り替えるのが効果的です。`;
+    t+=`普段は「${coreA.keyword}」ですが、決断の瞬間は「${decA.keyword}」モードに切り替わります。<br>${decA.decisionStyle}`;
   }
   t+=`</span></div>`;
 
-  // この人の地雷
+  // 地雷
   t+=`<div style="background:#fff5f5;border-radius:10px;padding:16px;border-left:4px solid #fc8181">`;
-  t+=`<strong style="font-size:15px;color:#e53e3e">この人の「地雷」（絶対に避けること）</strong><br>`;
-  t+=`<span style="line-height:1.8;color:#c53030">${coreA.risk}</span>`;
-  if(!sameCoreSurf){
-    t+=`<br><span style="line-height:1.8;color:#c53030">初対面では特に注意：${surfA.risk.split('。')[0]}。</span>`;
-  }
-  t+=`</div>`;
+  t+=`<strong style="font-size:15px;color:#e53e3e">この人の地雷</strong><br>`;
+  t+=`<span style="line-height:1.8;color:#c53030">${coreA.risk}`;
+  if(!sameCoreSurf) t+=`<br>（初対面限定）${surfA.risk}`;
+  t+=`</span></div>`;
 
   return t;
 }
@@ -696,7 +749,7 @@ function renderResults(aspects,needs,year,month,day){
     const isCore=k==='core';
     const charInfo=isCore&&a.num?`<div style="font-size:11px;color:#a0aec0;margin-top:2px">No.${a.num}</div>`:'';
     const colorClass=k;
-    gridHTML+=`<div class="animal-card ${isCore?'highlight':''}"><span class="aspect-label ${colorClass}">${al.label}</span><span class="animal-emoji">${emoji}</span><div><div class="animal-name">${a.animal}</div>${charInfo}<span class="type-badge ${a.typeKey}">${a.typeMeta.name}</span><span class="brain-label">${a.typeMeta.brain}</span><div class="card-sub">${al.sub}</div></div></div>`;
+    gridHTML+=`<div class="animal-card ${isCore?'highlight':''}"><span class="aspect-label ${colorClass}">${al.label}</span><span class="animal-emoji">${emoji}</span><div class="animal-name">${a.animal}</div>${charInfo}<span class="type-badge ${a.typeKey}">${a.typeMeta.name}</span><span class="brain-label">${a.typeMeta.brain}</span><div style="font-size:11px;color:#a0aec0;margin-top:2px">${al.sub}</div></div>`;
   });
   document.getElementById('animal-grid').innerHTML=gridHTML;
 
@@ -711,35 +764,40 @@ function renderResults(aspects,needs,year,month,day){
   // --- 総合人物像（一つの結論） ---
   document.getElementById('profile-content').innerHTML=`<h3>総合分析</h3><p>${generateProfile(aspects,selectedGender)}</p>`;
 
-  // --- S: 最適なアプローチ戦略（3ステップ：表面→本質→意思決定） ---
+  // --- S: 最適なアプローチ戦略（動物固有の3ステップ） ---
   const surfAP=ANIMAL_APPROACH[aspects.surface.animal],coreAP=ANIMAL_APPROACH[aspects.core.animal],decAP=ANIMAL_APPROACH[aspects.decision.animal];
+  const surfPR=ANIMAL_PROFILES[aspects.surface.animal],corePR=ANIMAL_PROFILES[aspects.core.animal],decPR=ANIMAL_PROFILES[aspects.decision.animal];
   const sameCS=aspects.core.animal===aspects.surface.animal, sameCD=aspects.core.animal===aspects.decision.animal;
-  let sHTML=`<h3>この人への対応フロー</h3>`;
-  sHTML+=`<div class="recommend-section"><h4 class="step-first">STEP1：初対面の対応（表面：${aspects.surface.animal}）</h4><p>${surfAP.approach}</p></div>`;
+  let sHTML=`<h3>${aspects.core.animal}×${aspects.surface.animal}×${aspects.decision.animal} の対応フロー</h3>`;
+  sHTML+=`<div class="recommend-section"><h4 class="step-first">STEP1：初対面（表面「${aspects.surface.animal}」＝${surfPR.keyword}）</h4>`;
+  sHTML+=`<p>${surfPR.surfaceAdvice}</p><p style="margin-top:6px"><strong>基本方針：</strong>${surfAP.approach}</p></div>`;
   if(sameCS){
-    sHTML+=`<div class="recommend-section"><h4 class="step-during">STEP2：施術中の対応（本質：${aspects.core.animal}）</h4><p>表面と本質が同じ「${aspects.core.animal}」なので、初対面の対応をそのまま継続してください。一貫した対応がこのタイプには最も効果的です。</p></div>`;
+    sHTML+=`<div class="recommend-section"><h4 class="step-during">STEP2：施術中（本質も「${aspects.core.animal}」）</h4><p>表面と本質が一致しているため、初対面の方針をブラさず継続。${corePR.keyword}タイプは一貫した対応に安心感を覚えます。</p><p style="margin-top:6px"><strong>会話の鍵：</strong>${corePR.communication}</p></div>`;
   } else {
-    sHTML+=`<div class="recommend-section"><h4 class="step-during">STEP2：施術中の対応（本質：${aspects.core.animal}）</h4><p>施術が始まったら、表面の「${aspects.surface.animal}」対応から本質の「${aspects.core.animal}」対応に切り替えます。<br><strong>${coreAP.approach}</strong></p></div>`;
+    sHTML+=`<div class="recommend-section"><h4 class="step-during">STEP2：施術中（本質「${aspects.core.animal}」＝${corePR.keyword}）</h4><p>表面の「${surfPR.keyword}」対応から、本質の「${corePR.keyword}」対応に切り替えます。${coreAP.approach}。</p><p style="margin-top:6px"><strong>会話の鍵：</strong>${corePR.communication}</p><p><strong>信頼構築：</strong>${corePR.trust}</p></div>`;
   }
   if(sameCD){
-    sHTML+=`<div class="recommend-section"><h4 class="step-closing">STEP3：クロージング（意思決定：${aspects.decision.animal}）</h4><p>意思決定も本質と同じ「${aspects.core.animal}」のため、施術中の対応を維持したままクロージングに移行してOKです。</p></div>`;
+    sHTML+=`<div class="recommend-section"><h4 class="step-closing">STEP3：クロージング（意思決定も「${aspects.core.animal}」）</h4><p>施術中の対応をそのまま維持してクロージングへ。${corePR.decisionStyle}</p></div>`;
   } else {
-    sHTML+=`<div class="recommend-section"><h4 class="step-closing">STEP3：クロージング（意思決定：${aspects.decision.animal}）</h4><p>決断の瞬間は「${aspects.decision.animal}」モードに切り替わります。<br><strong>${decAP.approach}</strong></p></div>`;
+    sHTML+=`<div class="recommend-section"><h4 class="step-closing">STEP3：クロージング（意思決定「${aspects.decision.animal}」＝${decPR.keyword}）</h4><p>決断モードは「${decPR.keyword}」に切り替わります。${decPR.decisionStyle}</p></div>`;
   }
   document.getElementById('recommend-content').innerHTML=sHTML;
 
   // --- Needs ---
   if(needs.length){document.getElementById('result-needs').style.display='block';document.getElementById('needs-content').innerHTML=`<div style="margin-bottom:12px">${needs.map(n=>`<span class="needs-badge ${n.type}">${n.label}</span>`).join('')}</div>${needs.map(n=>`<p style="font-size:14px;margin-bottom:6px"><strong>${n.label}：</strong>${n.desc}</p>`).join('')}`;}else{document.getElementById('result-needs').style.display='none';}
 
-  // --- T: 効果的な言葉がけ ---
-  let tHTML=`<p style="font-size:13px;color:#718096;margin-bottom:14px">${gLabel} ｜ ${deptNames[deptKey]} ｜ 本質：${aspects.core.animal} ｜ 表面：${aspects.surface.animal} ｜ 意思決定：${aspects.decision.animal}</p>`;
-  tHTML+=`<h3 style="font-size:16px;font-weight:700;margin-bottom:10px">初対面で使える言葉がけ（表面：${aspects.surface.animal}）</h3>`;
-  tHTML+=surfAP.phrases.map(s=>`<div class="talk-card"><div class="talk-label">推奨フレーズ</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
-  tHTML+=`<h3 style="font-size:16px;font-weight:700;margin:16px 0 10px">施術中・カウンセリングの言葉がけ（本質：${aspects.core.animal}）</h3>`;
-  tHTML+=coreAP.phrases.map(s=>`<div class="talk-card"><div class="talk-label">推奨フレーズ</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
+  // --- T: 効果的な言葉がけ（動物固有フレーズ） ---
+  let tHTML=`<p style="font-size:13px;color:#718096;margin-bottom:14px">${gLabel} ｜ ${deptNames[deptKey]} ｜ ${aspects.core.animal}（${corePR.keyword}）× ${aspects.surface.animal} × ${aspects.decision.animal}</p>`;
+  tHTML+=`<h3 style="font-size:16px;font-weight:700;margin-bottom:4px">初対面（${aspects.surface.animal}＝${surfPR.keyword}）</h3>`;
+  tHTML+=`<p style="font-size:13px;color:#718096;margin-bottom:10px">${surfPR.keyword}タイプには、${surfAP.approach}</p>`;
+  tHTML+=surfAP.phrases.map(s=>`<div class="talk-card"><div class="talk-label">${aspects.surface.animal}向け</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
+  tHTML+=`<h3 style="font-size:16px;font-weight:700;margin:16px 0 4px">施術中（${aspects.core.animal}＝${corePR.keyword}）</h3>`;
+  tHTML+=`<p style="font-size:13px;color:#718096;margin-bottom:10px">${corePR.keyword}の本質に響く言葉。${corePR.trust}</p>`;
+  tHTML+=coreAP.phrases.map(s=>`<div class="talk-card"><div class="talk-label">${aspects.core.animal}向け</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
   if(!sameCD){
-    tHTML+=`<h3 style="font-size:16px;font-weight:700;margin:16px 0 10px">クロージングの言葉がけ（意思決定：${aspects.decision.animal}）</h3>`;
-    tHTML+=decAP.closing.map(s=>`<div class="talk-card"><div class="talk-label">クロージング</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
+    tHTML+=`<h3 style="font-size:16px;font-weight:700;margin:16px 0 4px">クロージング（${aspects.decision.animal}＝${decPR.keyword}）</h3>`;
+    tHTML+=`<p style="font-size:13px;color:#718096;margin-bottom:10px">${decPR.keyword}モードの決断を後押しする言葉。${decPR.decisionStyle.split('。')[0]}</p>`;
+    tHTML+=decAP.closing.map(s=>`<div class="talk-card"><div class="talk-label">${aspects.decision.animal}向け</div><div class="example">${s.replace(/^「/,'').replace(/」$/,'')}</div></div>`).join('');
   }
   document.getElementById('talk-content').innerHTML=tHTML;
 
